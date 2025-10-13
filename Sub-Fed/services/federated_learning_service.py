@@ -103,13 +103,12 @@ class FederatedLearningService:
             except:
                 pass
 
-    def start_federation(self, federation_config=None, participants=None, **kwargs):
+    def start_federation(self, config_path, **kwargs):
         """
         启动联邦学习 - 执行训练命令
         
         Args:
             federation_config: 联邦配置 (可选)
-            participants: 参与者列表 (可选)
             **kwargs: 其他参数
             
         Returns:
@@ -121,7 +120,7 @@ class FederatedLearningService:
             self._cleanup_occupied_ports()
             
             # 构建训练命令
-            config_path = kwargs.get('config_path', 'configs/pascal_st_ss.yml')
+            config_path = kwargs.get('config_path', config_path)
             exp_name = kwargs.get('exp', 'pascal_st_ss')
             results_dir = kwargs.get('results_dir', 'results')
             nproc_per_node = kwargs.get('nproc_per_node', 1)
@@ -270,7 +269,6 @@ class FederatedLearningService:
                         'config_path': config_path,
                         'exp_name': exp_name,
                         'results_dir': results_dir,
-                        'participants_count': len(participants) if participants else 0,
                         'message': '联邦学习训练已完成'
                     })
                 else:

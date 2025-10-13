@@ -27,6 +27,14 @@ GET http://localhost:5002/api/inference/images/0001.png
 ### 获取参与者列表
 GET http://localhost:5002/api/federated-learning/participants
 
+### 启动联邦学习
+POST http://localhost:5002/api/federated-learning/start
+Content-Type: application/json
+
+{
+  "type": ""
+}
+
 ### 停止联邦学习
 POST http://localhost:5002/api/federated-learning/stop
 

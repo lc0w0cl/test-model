@@ -207,11 +207,14 @@ def start_federated_learning():
             }), 400
         
         data = request.get_json() if request.get_json() else {}
-        federation_config = data.get('federation_config')
-        participants = data.get('participants')
         
         # 支持自定义参数
-        config_path = data.get('config_path', 'configs/pascal_st_ss_first.yml')
+        # 根据是否为工作流模式确定配置文件路径
+        if data.get('workflow'):
+            config_path = 'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
+        else:
+            config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+        
         exp_name = data.get('exp', 'pascal_st_ss_first')
         results_dir = data.get('results_dir', 'results')
         nproc_per_node = data.get('nproc_per_node', 1)
@@ -223,8 +226,6 @@ def start_federated_learning():
             global is_federated_learning_running, current_federation_process
             try:
                 process, result = federated_service.start_federation(
-                    federation_config=federation_config,
-                    participants=participants,
                     config_path=config_path,
                     exp=exp_name,
                     results_dir=results_dir,
@@ -255,7 +256,6 @@ def start_federated_learning():
                 'exp_name': exp_name,
                 'results_dir': results_dir,
                 'nproc_per_node': nproc_per_node,
-                'participants_count': len(participants) if participants else 0
             },
             'message': '联邦学习启动成功，正在后台运行'
         })
@@ -434,7 +434,7 @@ def federated_test():
 @federated_learning_bp.route('/api/workflow/federation/participants', methods=['GET'])
 def get_workflow_federation_participant():
     """获取联邦学习工作流参与者列表（从配置文件读取）"""
-    config_path = 'FedHCA2/configs/pascal_st_ss_first workflow.yml'
+    config_path = 'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
     
     try:
         # 读取配置文件

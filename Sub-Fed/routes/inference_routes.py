@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, send_file
 import logging
 import os
 import random
+from typing import Optional
 from services.inference_service import InferenceService
 
 # 配置日志
@@ -23,7 +24,7 @@ TASK_ALIASES = {
     'depth': ['depth', '深度', '显示深度']
 }
 
-def get_task_from_text(text: str) -> str | None:
+def get_task_from_text(text: str) -> Optional[str]:
     """从文本中匹配任务"""
     text = text.lower().strip()
     for task, aliases in TASK_ALIASES.items():

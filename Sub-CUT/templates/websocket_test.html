@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket测试</title>
+    <meta charset="utf-8">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .message-box { 
+            border: 1px solid #ccc; 
+            height: 300px; 
+            overflow-y: auto; 
+            padding: 10px; 
+            margin: 10px 0; 
+            background-color: #f9f9f9;
+        }
+        .input-group { margin: 10px 0; }
+        input[type="text"] { 
+            width: 300px; 
+            padding: 5px; 
+            margin-right: 10px; 
+        }
+        button { 
+            padding: 5px 15px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+        }
+        button:hover { background-color: #0056b3; }
+        .status { 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 5px; 
+        }
+        .connected { background-color: #d4edda; color: #155724; }
+        .disconnected { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebSocket测试页面</h1>
+        
+        <div id="status" class="status disconnected">
+            状态: 未连接
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="messageInput" placeholder="输入消息..." />
+            <button onclick="sendMessage()">发送消息</button>
+            <button onclick="connect()">连接</button>
+            <button onclick="disconnect()">断开连接</button>
+        </div>
+        
+        <div class="message-box" id="messages"></div>
+        
+        <div class="input-group">
+            <button onclick="clearMessages()">清空消息</button>
+            <button onclick="sendTestMessage()">发送测试消息</button>
+        </div>
+    </div>
+
+    <script>
+        let socket = null;
+        
+        function addMessage(message, type = 'info') {
+            const messagesDiv = document.getElementById('messages');
+            const messageElement = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString();
+            messageElement.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            messageElement.style.color = type === 'error' ? 'red' : (type === 'success' ? 'green' : 'black');
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function updateStatus(connected) {
+            const statusDiv = document.getElementById('status');
+            if (connected) {
+                statusDiv.textContent = '状态: 已连接';
+                statusDiv.className = 'status connected';
+            } else {
+                statusDiv.textContent = '状态: 未连接';
+                statusDiv.className = 'status disconnected';
+            }
+        }
+        
+        function connect() {
+            if (socket && socket.connected) {
+                addMessage('已经连接了！', 'info');
+                return;
+            }
+            
+            socket = io();
+            
+            socket.on('connect', function() {
+                addMessage('WebSocket连接成功！', 'success');
+                updateStatus(true);
+            });
+            
+            socket.on('disconnect', function() {
+                addMessage('WebSocket连接断开！', 'error');
+                updateStatus(false);
+            });
+            
+            socket.on('message', function(data) {
+                addMessage(`收到消息: ${data.message}`, 'info');
+            });
+            
+            socket.on('response', function(data) {
+                addMessage(`服务器响应: ${data.message}`, 'success');
+            });
+            
+            socket.on('error', function(error) {
+                addMessage(`错误: ${error}`, 'error');
+            });
+        }
+        
+        function disconnect() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+                updateStatus(false);
+                addMessage('主动断开连接', 'info');
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) {
+                alert('请输入消息内容！');
+                return;
+            }
+            
+            if (!socket || !socket.connected) {
+                alert('请先连接WebSocket！');
+                return;
+            }
+            
+            socket.emit('message', {message: message});
+            addMessage(`发送消息: ${message}`, 'info');
+            input.value = '';
+        }
+        
+        function sendTestMessage() {
+            if (!socket || !socket.connected) {
+                alert('请先连接WebSocket！');
+                return;
+            }
+            
+            const testMessage = `测试消息 - ${new Date().toLocaleString()}`;
+            socket.emit('test_message', {message: testMessage});
+            addMessage(`发送测试消息: ${testMessage}`, 'info');
+        }
+        
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+        }
+        
+        // 页面加载时自动连接
+        window.onload = function() {
+            connect();
+        };
+        
+        // 回车发送消息
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

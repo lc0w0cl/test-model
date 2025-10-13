@@ -1,0 +1,8 @@
+**/__pycache__
+**/.codebuddy
+**/*.pth
+**/*.png
+./Sub-Fed/FedHCA2/results/nyud_mt/predictions/*/*/*.png
+**/*.npy
+Sub-CUT/logs/*
+FedHCA2_bak

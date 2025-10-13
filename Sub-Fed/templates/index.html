@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket 消息测试</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .status {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .status.disconnected {
+            background: #ffeaea;
+            border-color: #f44336;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+        }
+        
+        input {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .messages {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .message {
+            margin-bottom: 10px;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            background: white;
+        }
+        
+        .message.system {
+            border-left-color: #28a745;
+        }
+        
+        .timestamp {
+            font-size: 12px;
+            color: #666;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebSocket 消息测试</h1>
+        
+        <div id="status" class="status disconnected">
+            <strong>状态:</strong> <span id="connection-status">未连接</span><br>
+            <strong>客户端ID:</strong> <span id="client-id">-</span>
+        </div>
+        
+        <div class="controls">
+            <input type="text" id="messageInput" placeholder="输入消息内容">
+            <button onclick="sendMessage()" id="sendBtn" disabled>发送消息</button>
+            <button onclick="connect()" id="connectBtn">连接</button>
+            <button onclick="disconnect()" id="disconnectBtn" disabled>断开连接</button>
+            <button onclick="clearMessages()">清空消息</button>
+        </div>
+        
+        <div id="messages" class="messages">
+            <div class="message system">
+                <strong>系统:</strong> 点击"连接"按钮开始测试WebSocket连接
+                <span class="timestamp">系统消息</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let socket = null;
+        let clientId = null;
+
+        function addMessage(content, type = 'normal') {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = `${content}<span class="timestamp">${timestamp}</span>`;
+            
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function updateStatus(connected, id = null) {
+            const statusDiv = document.getElementById('status');
+            const statusSpan = document.getElementById('connection-status');
+            const clientIdSpan = document.getElementById('client-id');
+            
+            if (connected) {
+                statusDiv.className = 'status';
+                statusSpan.textContent = '已连接';
+                clientIdSpan.textContent = id || '-';
+                document.getElementById('sendBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = false;
+                document.getElementById('connectBtn').disabled = true;
+            } else {
+                statusDiv.className = 'status disconnected';
+                statusSpan.textContent = '未连接';
+                clientIdSpan.textContent = '-';
+                document.getElementById('sendBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = true;
+                document.getElementById('connectBtn').disabled = false;
+            }
+        }
+
+        function connect() {
+            if (socket && socket.connected) {
+                addMessage('<strong>系统:</strong> 已经连接', 'system');
+                return;
+            }
+
+            socket = io();
+            
+            socket.on('connect', function() {
+                addMessage('<strong>系统:</strong> WebSocket连接成功', 'system');
+            });
+            
+            socket.on('connected', function(data) {
+                clientId = data.client_id;
+                updateStatus(true, clientId);
+                addMessage(`<strong>系统:</strong> 连接确认，客户端ID: ${data.client_id}`, 'system');
+            });
+            
+            socket.on('disconnect', function() {
+                updateStatus(false);
+                addMessage('<strong>系统:</strong> 连接已断开', 'system');
+            });
+            
+            socket.on('message', function(data) {
+                addMessage(`<strong>${data.from}:</strong> ${data.message}`);
+            });
+        }
+
+        function disconnect() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+                clientId = null;
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message && socket && socket.connected) {
+                socket.emit('message', {
+                    message: message
+                });
+                input.value = '';
+            }
+        }
+
+        function clearMessages() {
+            const messages = document.getElementById('messages');
+            messages.innerHTML = '<div class="message system"><strong>系统:</strong> 消息已清空<span class="timestamp">系统消息</span></div>';
+        }
+
+        // 回车键发送消息
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

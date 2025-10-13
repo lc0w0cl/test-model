@@ -1,0 +1,71 @@
+### 获取模型列表
+GET http://localhost:5002/api/models
+
+#------------------------------------------------------------推理相关接口------------------------------------------------------------
+
+
+### 执行模型推理
+POST http://localhost:5002/api/inference/run
+Content-Type: application/json
+
+{
+  "model_id": "nyuv2",
+  "task_text":"深度",
+  "filename": "0001.png"
+}
+
+### 获取推理可用图片列表
+GET http://localhost:5002/api/inference/random-images
+
+
+### 获取图片内容
+GET http://localhost:5002/api/inference/images/0001.png
+
+
+#------------------------------------------------------------联邦学习相关接口------------------------------------------------------------
+
+### 获取参与者列表
+GET http://localhost:5002/api/federated-learning/participants
+
+### 停止联邦学习
+POST http://localhost:5002/api/federated-learning/stop
+
+### 获取联邦学习状态
+GET http://localhost:5002/api/federated-learning/status
+
+
+
+### ------------------------------------------------------------workflow相关接口------------------------------------------------------------
+
+### workflow压缩 - 简化接口
+POST http://localhost:5002/api/workflow/compression/start
+Content-Type: application/json
+
+{
+  "prune_method": "l1",
+  "prune_ratio": 0.5,
+  "dataset": "nyud"
+}
+
+### workflow压缩 - 使用 l2 算法和 pascal 数据集
+POST http://localhost:5002/api/workflow/compression/start
+Content-Type: application/json
+
+{
+  "prune_method": "l2",
+  "prune_ratio": 0.3,
+  "dataset": "pascal"
+}
+
+### workflow压缩 - 使用 random 算法和更高压缩率
+POST http://localhost:5002/api/workflow/compression/start
+Content-Type: application/json
+
+{
+  "prune_method": "l1",
+  "prune_ratio": 0.5,
+  "dataset": "pascalcontext"
+}
+
+### 获取参与者列表
+GET http://localhost:5002/api/workflow/federation/participants

@@ -1,0 +1,8 @@
+torch
+torchvision
+opencv-python
+scikit-image
+timm
+tqdm
+pyyaml
+wandb

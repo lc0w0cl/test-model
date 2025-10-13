@@ -1,0 +1,61 @@
+/* 额外的样式文件 */
+.api-docs {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.api-docs h3 {
+    color: #495057;
+    margin-bottom: 15px;
+}
+
+.api-endpoint {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.api-endpoint .method {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.api-endpoint .method.get {
+    background: #28a745;
+}
+
+.api-endpoint .method.post {
+    background: #007bff;
+}
+
+.api-endpoint .method.websocket {
+    background: #6f42c1;
+}
+
+.code-block {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin: 10px 0;
+    overflow-x: auto;
+}
+
+.highlight {
+    background: #fff3cd;
+    padding: 2px 4px;
+    border-radius: 2px;
+}

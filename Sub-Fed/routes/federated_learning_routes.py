@@ -211,9 +211,9 @@ def start_federated_learning():
         # 支持自定义参数
         # 根据是否为工作流模式确定配置文件路径
         if data.get('workflow'):
-            config_path = 'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
+            config_path = 'configs/pascal_st_ss_first_workflow.yml'
         else:
-            config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+            config_path = 'configs/pascal_st_ss_first.yml'
         
         exp_name = data.get('exp', 'pascal_st_ss_first')
         results_dir = data.get('results_dir', 'results')

@@ -1,15 +1,22 @@
+Hyperweight:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0001
+Model:
+  backbone_pretrained: false
+  backbone_type: swin-t
 ST_Datasets:
 - dataname: pascalcontext
-  local_epochs: 4
+  local_epochs: 2
   lr: 0.0001
   nworkers: 4
   optimizer: adamw
   task_dict:
-    depth: 1
-    edge: 0
+    depth: 0
+    edge: 2
     normals: 0
-    semseg: 3
-  tr_batch: 512
+    semseg: 1
+  tr_batch: 32
   val_batch: 4
-  warmup_epochs: 5
+  warmup_epochs: 1
   weight_decay: 0.0001

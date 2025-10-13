@@ -1,24 +1,35 @@
 ST_Datasets:
-  - dataname: pascalcontext
-    local_epochs: 2
-    tr_batch: 32
-    val_batch: 4
-    nworkers: 4
-    optimizer: adamw
-    lr: 0.0001
-    weight_decay: 0.0001
-    warmup_epochs: 1
-    task_dict:
-      semseg: 1
-      normals: 0
-      edge: 1
-      depth: 0
-
-
+- dataname: pascalcontext
+  local_epochs: 2
+  tr_batch: 32
+  val_batch: 4
+  nworkers: 4
+  optimizer: adamw
+  lr: 0.0001
+  weight_decay: 0.0001
+  warmup_epochs: 1
+  task_dict:
+    semseg: 1
+    normals: 0
+    edge: 1
+    depth: 0
+- dataname: cityscapes
+  local_epochs: 4
+  lr: 0.0001
+  nworkers: 4
+  optimizer: adamw
+  task_dict:
+    depth: 0
+    edge: 0
+    normals: 0
+    semseg: 1
+  tr_batch: 512
+  val_batch: 4
+  warmup_epochs: 5
+  weight_decay: 0.0001
 Model:
   backbone_type: swin-t
-  backbone_pretrained: False
-
+  backbone_pretrained: false
 Hyperweight:
   lr: 0.01
   weight_decay: 0.0001

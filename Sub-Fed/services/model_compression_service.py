@@ -248,7 +248,7 @@ class ModelCompressionService:
         try:
             config_path = os.path.join(
                 os.path.dirname(os.path.dirname(__file__)),
-                'FedHCA2/configs/pascal_st_ss_first workflow.yml'
+                'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
             )
             
             # 读取现有配置
@@ -288,8 +288,11 @@ class ModelCompressionService:
                 return
             
             # 节点不存在,创建新节点并随机生成 task_dict
+            # 只随机选择一个任务设置为1,其他都为0
             tasks = ['depth', 'edge', 'normals', 'semseg']
-            task_dict = {task: random.choice([0, 1]) for task in tasks}
+            task_dict = {task: 0 for task in tasks}
+            selected_task = random.choice(tasks)
+            task_dict[selected_task] = 1
             
             # 创建新节点
             new_node = {

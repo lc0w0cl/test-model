@@ -213,7 +213,7 @@ def start_federated_learning():
         if data.get('workflow'):
             config_path = 'configs/pascal_st_ss_first_workflow.yml'
         else:
-            config_path = 'configs/pascal_st_ss_first.yml'
+            config_path = 'configs/pascal_st_ss_frist.yml'
         
         exp_name = data.get('exp', 'pascal_st_ss_first')
         results_dir = data.get('results_dir', 'results')

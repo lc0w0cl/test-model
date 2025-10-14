@@ -6,6 +6,7 @@ import os
 import threading
 from datetime import datetime
 from CUT import create_pruning, train_prune
+from config import MODEL_SAVE_PATH
 
 class CompressionService:
     
@@ -122,7 +123,7 @@ class CompressionService:
                         level='info'
                     )
                 
-                result = train_prune.main(ratio=compression_rate, method=compression_type, websocket_service=websocket_service)
+                result = train_prune.main(ratio=compression_rate, method=compression_type, dest=MODEL_SAVE_PATH, websocket_service=websocket_service)
                 
                 # 设置状态为完成
                 self._set_status('completed', {

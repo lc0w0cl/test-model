@@ -10,7 +10,7 @@ def get_model_work():
     查询模型工作状态的接口。
     递归扫描 save_model 目录下所有 .pth 文件
     """
-    models = ["/home/bd/data/LJK/Sub-Fed/FedHCA2/results/nyud_mt/checkpoints/checkpoint.pth"]
+    models = []
     model_dir = '/home/bd/data/LJK/save_model/'
 
     try:

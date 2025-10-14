@@ -111,6 +111,7 @@ class ModelCompressionService:
             prune_method = compression_params.get('prune_method', 'l1')
             remove_prune = compression_params.get('remove_prune', True)
             nproc_per_node = compression_params.get('nproc_per_node', 1)
+            gpu_id = compression_params.get('gpu_id', 0)
             
             # 构建命令
             cmd = [
@@ -134,6 +135,11 @@ class ModelCompressionService:
             self.send_websocket_message('info', f'执行命令: {" ".join(cmd)}')
             self.send_websocket_message('info', f'工作目录: {cwd}')
             
+            # 设置环境变量
+            env = os.environ.copy()
+            env['CUDA_VISIBLE_DEVICES'] = str(gpu_id)
+            self.send_websocket_message('info', f'使用 GPU: {gpu_id}')
+            
             # 启动子进程
             process = subprocess.Popen(
                 cmd,
@@ -142,7 +148,8 @@ class ModelCompressionService:
                 stderr=subprocess.STDOUT,
                 text=True,
                 bufsize=1,
-                universal_newlines=True
+                universal_newlines=True,
+                env=env
             )
             
             # 实时读取输出

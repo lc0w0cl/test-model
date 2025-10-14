@@ -5,7 +5,7 @@
 from flask import Blueprint, request, jsonify
 import logging
 from services.model_compression_service import ModelCompressionService
-from config import MODEL_SAVE_PATH
+from config import MODEL_SAVE_PATH, DEFAULT_GPU_ID
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -42,6 +42,7 @@ def start_compression():
         prune_method = data.get('prune_method', 'l1')  # 压缩算法: l1, l2, random
         prune_ratio = data.get('prune_ratio', 0.5)     # 压缩率: 0-1之间
         dataset = data.get('dataset', 'nyud')          # 数据集: nyud, pascal等
+        gpu_id = data.get('gpu_id', DEFAULT_GPU_ID)    # GPU ID
         
         # 验证压缩率
         if not isinstance(prune_ratio, (int, float)) or prune_ratio <= 0 or prune_ratio >= 1:
@@ -81,7 +82,8 @@ def start_compression():
             prune_method=prune_method,
             remove_prune=remove_prune,
             nproc_per_node=nproc_per_node,
-            dataname=dataset  # 传递数据集名称用于添加模拟节点
+            dataname=dataset,  # 传递数据集名称用于添加模拟节点
+            gpu_id=gpu_id
         )
         
         if result['status'] == 'started':

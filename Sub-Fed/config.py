@@ -21,3 +21,9 @@ MODEL_SAVE_PATH = '/home/bd/data/LJK/save_model'
 # FLASK_PORT = 5002
 # FLASK_DEBUG = True
 
+
+
+# ==================== 压缩配置 ====================
+
+# 默认使用的GPU ID
+DEFAULT_GPU_ID = 0

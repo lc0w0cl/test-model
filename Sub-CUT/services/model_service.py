@@ -10,41 +10,6 @@ from typing import Any
 class ModelService:
     def __init__(self):
         self.models: list[Any] = []
-       
-        # self._initialize_default_models()
-    
-    # def _initialize_default_models(self):
-    #     """初始化默认模型列表"""
-    #     self.models = [
-    #         {
-    #             'id': 'model_001',
-    #             'name': 'ResNet50',
-    #             'type': 'CNN',
-    #             'framework': 'PyTorch',
-    #             'status': 'active',
-    #             'created_at': '2024-01-01',
-    #             'description': '用于图像分类的ResNet50模型'
-    #         },
-    #         {
-    #             'id': 'model_002', 
-    #             'name': 'BERT-Base',
-    #             'type': 'Transformer',
-    #             'framework': 'TensorFlow',
-    #             'status': 'active',
-    #             'created_at': '2024-01-02',
-    #             'description': '用于自然语言处理的BERT基础模型'
-    #         },
-    #         {
-    #             'id': 'model_003',
-    #             'name': 'LSTM-Sentiment',
-    #             'type': 'RNN',
-    #             'framework': 'PyTorch',
-    #             'status': 'inactive',
-    #             'created_at': '2024-01-03',
-    #             'description': '用于情感分析的LSTM模型'
-    #         }
-    #     ]
-    
 
     def get_pretrained_models(self):
         """

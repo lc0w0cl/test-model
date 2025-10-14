@@ -125,23 +125,6 @@ def api_status():
 
 
 
-# 获取模型列表接口
-@app.route('/api/models', methods=['GET'])
-def get_models():
-    try:
-        models = model_service.get_model_list()
-        return jsonify({
-            'status': 'success',
-            'data': models,
-            'message': '模型列表获取成功'
-        })
-    except Exception as e:
-        return jsonify({
-            'status': 'error',
-            'message': f'获取模型列表失败: {str(e)}'
-        }), 500
-
-
 # 性能评估接口
 @app.route('/api/performance/evaluate', methods=['POST'])
 def evaluate_performance():
@@ -202,8 +185,6 @@ def compress_model():
             'message': f'模型压缩失败: {str(e)}'
         }), 500
 
-@app.route('/api/pruning/demo')
-def pruning_demo():
     """剪枝演示页面"""
     return '''
     <!DOCTYPE html>

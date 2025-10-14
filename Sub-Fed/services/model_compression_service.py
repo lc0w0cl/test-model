@@ -10,6 +10,7 @@ import random
 import yaml
 from typing import Dict, Any, Optional
 from flask_socketio import SocketIO
+import config
 
 
 class ModelCompressionService:
@@ -66,7 +67,7 @@ class ModelCompressionService:
             self.send_websocket_message('info', '启动模型压缩任务')
             
             #设置为test模式，快速返回成功
-            kwargs['test_mode'] = False
+            kwargs['test_mode'] = config.COMPRESSION_TEST_MODE
             
             # 在后台线程中执行真实压缩任务
             compression_thread = threading.Thread(

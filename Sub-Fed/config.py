@@ -27,3 +27,7 @@ MODEL_SAVE_PATH = '/home/bd/data/LJK/save_model'
 
 # 默认使用的GPU ID
 DEFAULT_GPU_ID = 1
+
+
+# 是否开启压缩测试模式
+COMPRESSION_TEST_MODE = True

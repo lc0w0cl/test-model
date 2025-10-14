@@ -20,7 +20,7 @@ ST_Datasets:
   optimizer: adamw
   task_dict:
     depth: 1
-    edge: 0
+    edge: 1
     normals: 0
     semseg: 1
   tr_batch: 512

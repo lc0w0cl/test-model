@@ -26,4 +26,4 @@ MODEL_SAVE_PATH = '/home/bd/data/LJK/save_model'
 # ==================== 压缩配置 ====================
 
 # 默认使用的GPU ID
-DEFAULT_GPU_ID = 0
+DEFAULT_GPU_ID = 1

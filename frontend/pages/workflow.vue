@@ -19,7 +19,7 @@
 
     <!-- 步骤 2: 联邦学习 -->
     <div v-show="activeStep === 1" class="step-content">
-      <federated-learning source="workflow" />
+      <federated-learning ref="federatedLearningRef" source="workflow" />
     </div>
 
     <div class="step-actions">
@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { Refresh, Folder, Plus, Monitor } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useWebSocket, WebSocketConfigs } from '~/composables/useWebSocket'
@@ -46,6 +46,7 @@ definePageMeta({
 
 // 步骤控制
 const activeStep = ref(0)
+const federatedLearningRef = ref(null)
 
 const nextStep = () => {
   if (activeStep.value < 1) {
@@ -134,6 +135,12 @@ const handleCompressionCompleted = (compressionResult) => {
     }
   ).then(() => {
     activeStep.value = 1;
+    // 等待DOM更新后刷新参与者列表
+    nextTick(() => {
+      if (federatedLearningRef.value && typeof federatedLearningRef.value.loadParticipants === 'function') {
+        federatedLearningRef.value.loadParticipants();
+      }
+    });
   })
 }
 

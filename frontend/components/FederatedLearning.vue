@@ -299,6 +299,11 @@ const loadParticipants = async () => {
   }
 }
 
+// 暴露方法给父组件
+defineExpose({
+  loadParticipants
+})
+
 // 选择任务
 const selectTask = (participantIndex, taskIndex) => {
   const taskKey = `${participantIndex}-${taskIndex}`

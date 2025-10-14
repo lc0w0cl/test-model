@@ -161,7 +161,7 @@ def main():
     parser.add_argument('--fp16', action='store_true')
     parser.add_argument('--save_vram', action='store_true')
 
-    parser.add_argument('--max_rounds', type=int, default=100)
+    parser.add_argument('--max_rounds', type=int, default=10)
     parser.add_argument('--eval_freq', type=int, default=4)
 
     parser.add_argument('--encoder_agg', default='conflict_averse', help="none,fedavg")

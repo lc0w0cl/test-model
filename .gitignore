@@ -6,3 +6,10 @@
 **/*.npy
 Sub-CUT/logs/*
 FedHCA2_bak
+
+large_model/.nuxt
+large_model/.output
+large_model/node_modules
+large_model/dist
+large_model/.vercel
+large_model/.vercel_build_output

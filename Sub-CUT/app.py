@@ -202,66 +202,6 @@ def compress_model():
             'message': f'模型压缩失败: {str(e)}'
         }), 500
 
-# 模型剪枝接口
-@app.route('/api/pruning/start', methods=['POST'])
-def start_pruning():
-    """启动模型剪枝，支持WebSocket实时进度推送"""
-    try:
-        data = request.get_json()
-        pruning_type = data.get('pruning_type', 'standard')  # 'standard' 或 'snip'
-        num_batches = data.get('num_batches', 10)
-        keep_ratio = data.get('keep_ratio', 0.5)
-        
-        # 发送开始消息
-        websocket_service.send_system_message(
-            f"开始{pruning_type}剪枝 - 批次数: {num_batches}, 保留比例: {keep_ratio}", 
-            level='info'
-        )
-        
-        def run_pruning():
-            try:
-                # 这里应该是实际的模型、损失函数、数据加载器等
-                # 由于这是示例，我们模拟剪枝过程
-                import time
-                
-                for i in range(num_batches):
-                    progress_msg = f'{i+1}/{num_batches} calculating gradient'
-                    print(progress_msg)
-                    
-                    websocket_service.send_system_message(
-                        f"剪枝进度: {progress_msg} ({((i+1)/num_batches)*100:.1f}%)", 
-                        level='info'
-                    )
-                    
-                    # 模拟处理时间
-                    time.sleep(0.5)
-                
-                # 完成消息
-                websocket_service.send_system_message(
-                    f"{pruning_type}剪枝完成！", 
-                    level='success'
-                )
-                
-            except Exception as e:
-                websocket_service.send_system_message(
-                    f"剪枝过程出错: {str(e)}", 
-                    level='error'
-                )
-        
-        # 在后台线程中运行剪枝
-        threading.Thread(target=run_pruning, daemon=True).start()
-        
-        return jsonify({
-            'status': 'success',
-            'message': '剪枝任务已启动，请通过WebSocket监控进度'
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'status': 'error',
-            'message': f'启动剪枝失败: {str(e)}'
-        }), 500
-
 @app.route('/api/pruning/demo')
 def pruning_demo():
     """剪枝演示页面"""

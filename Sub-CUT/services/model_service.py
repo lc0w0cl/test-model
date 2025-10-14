@@ -45,44 +45,7 @@ class ModelService:
     #         }
     #     ]
     
-    def get_model_list(self, status=None, model_type=None):
-        """
-        获取模型列表
-        
-        Args:
-            status: 模型状态过滤 ('active', 'inactive')
-            model_type: 模型类型过滤 ('CNN', 'RNN', 'Transformer')
-            
-        Returns:
-            list: 模型列表
-        """
-        # 获取预训练模型并转换为列表格式
-        pretrained_models = self.get_pretrained_models()
-        
-        model_list = []
-        for key, model_info in pretrained_models.items():
-            model_item = {
-                'id': key,
-                'name': model_info['name'],
-                'type': 'MultiTask',
-                'framework': 'PyTorch',
-                'status': 'active' if model_info['exists'] == 'yes' else 'inactive',
-                'dataset': model_info['dataset'],
-                'path': model_info['path'],
-                'description': model_info['description'],
-                'file_exists': model_info['exists']
-            }
-            model_list.append(model_item)
-        
-        # 应用过滤器
-        if status:
-            model_list = [m for m in model_list if m['status'] == status]
-        
-        if model_type:
-            model_list = [m for m in model_list if m['type'] == model_type]
-            
-        return model_list
-    
+
     def get_pretrained_models(self):
         """
         获取预训练模型信息

@@ -150,16 +150,16 @@ class FederatedLearningService:
                 import select
                 import sys
                 
-                # 创建新的进程组，便于一次性终止所有子进程
+                # 创建进程，合并stderr到stdout以捕获所有输出(包括进度条)
                 process = subprocess.Popen(
                     command,
                     cwd=work_dir,
                     stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,  # 合并stderr到stdout
+                    stderr=subprocess.STDOUT,  # 合并stderr到stdout以捕获所有输出
                     text=True,
-                    bufsize=0,  # 无缓冲
+                    bufsize=0,  # 无缓冲以实时捕获输出
                     universal_newlines=True,
-                    preexec_fn=os.setsid if hasattr(os, 'setsid') else None  # Unix系统创建新会话
+                    preexec_fn=os.setpgrp if hasattr(os, 'setpgrp') else None  # 使用setpgrp创建进程组
                 )
                 
                 # 保存进程引用

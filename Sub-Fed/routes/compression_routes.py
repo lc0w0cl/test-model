@@ -5,6 +5,7 @@
 from flask import Blueprint, request, jsonify
 import logging
 from services.model_compression_service import ModelCompressionService
+from config import MODEL_SAVE_PATH
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -62,8 +63,8 @@ def start_compression():
         # 生成实验名称
         exp_name = f"{dataset}_mt_prune{int(prune_ratio*100)}"
         
-        # 其他参数使用默认值
-        results_dir = 'prune_results'
+        # 其他参数使用默认值,从配置文件获取模型保存路径
+        results_dir = MODEL_SAVE_PATH
         prune_scope = 'all'
         remove_prune = True
         nproc_per_node = 1
@@ -190,11 +191,11 @@ def quick_start_compression():
     try:
         logger.info("快速启动压缩任务")
         
-        # 使用默认参数启动
+        # 使用默认参数启动,从配置文件获取模型保存路径
         result = compression_service.start_compression(
             config_path='configs/nyud_mt.yml',
             exp='nyud_mt_prune50',
-            results_dir='prune_results',
+            results_dir=MODEL_SAVE_PATH,
             prune_ratio=0.5,
             prune_scope='all',
             prune_method='l1',

@@ -1,0 +1,23 @@
+"""
+Sub-CUT 全局配置文件
+用于集中管理项目的各种配置参数
+"""
+
+import os
+
+# ==================== 路径配置 ====================
+
+
+# 模型保存路径
+MODEL_SAVE_PATH = '/home/bd/data/LJK/save_model'
+
+# 日志保存路径
+# LOG_SAVE_PATH = os.path.join(PROJECT_ROOT,[;] 'logs')
+
+# ==================== 服务配置 ====================
+
+# Flask服务配置
+# FLASK_HOST = '0.0.0.0'
+# FLASK_PORT = 5002
+# FLASK_DEBUG = True
+

@@ -19,7 +19,7 @@ ST_Datasets:
   nworkers: 4
   optimizer: adamw
   task_dict:
-    depth: 0
+    depth: 1
     edge: 0
     normals: 0
     semseg: 1

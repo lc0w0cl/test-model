@@ -569,7 +569,7 @@ const addTrainingMessage = (type, content, timestamp) => {
         const msgEvaluatingMatch = msg.content.match(/Evaluating\s+Net\s+(\d+)\s+Task:\s+(\w+)/)
         if (msgEvaluatingMatch) {
           const [, msgNet, msgTaskName] = msgEvaluatingMatch
-          msgTrainingKey = `Evaluating_Net${net}_Task${msgTaskName}`
+          msgTrainingKey = `Evaluating_Net${msgNet}_Task${msgTaskName}`
         }
         return msgTrainingKey === trainingKey && msg.content.includes('%') && (msg.content.includes('█') || /\d+\/\d+/.test(msg.content) || msg.content.includes('it/s'))
       })

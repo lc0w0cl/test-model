@@ -17,7 +17,6 @@ class FederatedLearningService:
         self.logger = logging.getLogger(__name__)
         self.websocket_callback: Optional[Callable] = None
         self.current_process = None  # 存储当前运行的进程
-        self.should_stop = False  # 停止标志
     
     def set_websocket_callback(self, callback: Callable):
         """设置WebSocket回调函数用于发送实时输出"""
@@ -90,19 +89,21 @@ class FederatedLearningService:
             except:
                 pass
     
-    def _force_kill_process_tree(self, process):
-        """强制终止进程树中的所有进程"""
-        try:
-            pgid = os.getpgid(process.pid)
-            os.killpg(pgid, signal.SIGKILL)
-            self.logger.info(f"强制终止进程组 {pgid}")
-        except:
+    def kill_process(self):
+        """直接终止当前运行的进程"""
+        if self.current_process:
             try:
-                process.kill()
-                self.logger.info(f"强制终止进程 {process.pid}")
-            except:
-                pass
-
+                pgid = os.getpgid(self.current_process.pid)
+                os.killpg(pgid, signal.SIGKILL)
+                self.logger.info(f"进程组 {pgid} 已终止")
+            except (ProcessLookupError, AttributeError):
+                try:
+                    self.current_process.kill()
+                    self.logger.info(f"进程 {self.current_process.pid} 已终止")
+                except:
+                    pass
+            finally:
+                self.current_process = None
     def start_federation(self, config_path, **kwargs):
         """
         启动联邦学习 - 执行训练命令
@@ -168,11 +169,6 @@ class FederatedLearningService:
                 if process.stdout:
                     output_buffer = ""
                     while True:
-                        # 检查停止标志
-                        if self.should_stop:
-                            self.logger.info("收到停止信号，中断输出读取")
-                            break
-                        
                         # 检查进程是否结束
                         if process.poll() is not None:
                             # 读取剩余输出
@@ -240,26 +236,16 @@ class FederatedLearningService:
                 # 等待进程完成并获取最终结果
                 # 添加超时检查（2小时），避免进程被hold
                 try:
-                    return_code = process.wait(timeout=7200) if not self.should_stop else -1
+                    return_code = process.wait(timeout=7200)
                 except subprocess.TimeoutExpired:
                     self.logger.warning("进程运行超时，强制终止")
-                    self._force_kill_process_tree(process)
+                    self.kill_process()
                     return_code = -1
                 
-                # 清除进程引用和停止标志
+                # 清除进程引用
                 self.current_process = None
-                stopped_by_user = self.should_stop
-                self.should_stop = False
                 
-                if stopped_by_user:
-                    self.logger.info("联邦学习训练被用户停止")
-                    return (process, {
-                        'status': 'stopped',
-                        'command': ' '.join(command),
-                        'work_dir': work_dir,
-                        'message': '联邦学习训练已被用户停止'
-                    })
-                elif return_code == 0:
+                if return_code == 0:
                     self.logger.info("联邦学习训练完成")
                     self.send_websocket_message_sync('success', '联邦学习训练已完成')
                     return (process, {

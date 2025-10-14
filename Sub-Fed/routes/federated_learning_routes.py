@@ -14,11 +14,9 @@ logger = logging.getLogger(__name__)
 # 创建 Blueprint
 federated_learning_bp = Blueprint('federated_learning_bp', __name__)
 
-# 全局变量，用于存储服务实例和进程引用
+# 全局变量，用于存储服务实例和运行状态
 federated_service = None
 is_federated_learning_running = False
-current_federation_process = None  # 存储当前运行的进程
-federation_thread = None  # 存储当前运行的线程
 
 def create_federated_learning_blueprint(service_instance: FederatedLearningService):
     """
@@ -44,7 +42,8 @@ def get_federated_learning_status():
 @federated_learning_bp.route('/api/federated-learning/stop', methods=['POST'])
 def stop_federated_learning():
     """停止联邦学习"""
-    global is_federated_learning_running, current_federation_process, federation_thread
+    global is_federated_learning_running
+    
     try:
         if not is_federated_learning_running:
             return jsonify({
@@ -52,125 +51,11 @@ def stop_federated_learning():
                 'message': '联邦学习当前未在运行'
             }), 400
         
-        # 设置服务层的停止标志，中断输出读取循环
-        federated_service.should_stop = True
-        logger.info("已设置停止标志")
-        
-        # 终止正在运行的进程及其所有子进程
-        terminated = False
-        if current_federation_process:
-            import os
-            import signal
-            
-            try:
-                # 先关闭进程的输出管道，中断读取循环
-                if current_federation_process.stdout:
-                    try:
-                        current_federation_process.stdout.close()
-                    except:
-                        pass
-                if current_federation_process.stderr:
-                    try:
-                        current_federation_process.stderr.close()
-                    except:
-                        pass
-                
-                # 获取进程组ID并终止整个进程组（包括所有子进程）
-                try:
-                    pgid = os.getpgid(current_federation_process.pid)
-                    logger.info(f"终止进程组 {pgid}")
-                    
-                    # 发送SIGTERM信号到整个进程组
-                    os.killpg(pgid, signal.SIGTERM)
-                    logger.info("已发送SIGTERM信号到进程组")
-                    
-                    # 等待进程终止（最多3秒）
-                    try:
-                        current_federation_process.wait(timeout=3)
-                        terminated = True
-                        logger.info("进程组已优雅终止")
-                    except:
-                        # 如果超时，发送SIGKILL强制终止
-                        logger.warning("优雅终止超时，发送SIGKILL")
-                        os.killpg(pgid, signal.SIGKILL)
-                        try:
-                            current_federation_process.wait(timeout=2)
-                            terminated = True
-                            logger.info("进程组已强制终止")
-                        except:
-                            logger.error("进程组未能完全终止")
-                            
-                except (ProcessLookupError, PermissionError, AttributeError) as e:
-                    # 如果进程组操作失败，回退到单进程终止
-                    logger.warning(f"进程组终止失败 ({str(e)})，尝试单进程终止")
-                    current_federation_process.terminate()
-                    try:
-                        current_federation_process.wait(timeout=3)
-                        terminated = True
-                        logger.info("单进程已优雅终止")
-                    except:
-                        current_federation_process.kill()
-                        current_federation_process.wait(timeout=2)
-                        terminated = True
-                        logger.info("单进程已强制终止")
-                    
-            except Exception as e:
-                logger.error(f"终止进程时出错: {str(e)}")
-        
-        # 额外的清理：强制终止所有相关的Python进程
-        try:
-            import subprocess as sp
-            # 查找并终止所有包含train.py或torchrun的进程
-            logger.info("执行额外清理：查找并终止相关进程")
-            
-            # 方法1: 使用pkill终止torchrun相关进程
-            try:
-                sp.run(['pkill', '-9', '-f', 'torchrun.*train.py'],
-                       stderr=sp.DEVNULL, timeout=2)
-                logger.info("已执行pkill清理torchrun进程")
-            except:
-                pass
-            
-            # 方法2: 释放端口29500（PyTorch默认分布式端口）
-            try:
-                sp.run(['fuser', '-k', '29500/tcp'],
-                       stderr=sp.DEVNULL, timeout=2)
-                logger.info("已释放端口29500")
-            except:
-                pass
-            
-            # 方法3: 查找并kill占用端口的进程
-            try:
-                result = sp.run(['lsof', '-ti', ':29500'],
-                               capture_output=True, text=True, timeout=2)
-                if result.stdout.strip():
-                    pids = result.stdout.strip().split('\n')
-                    for pid in pids:
-                        try:
-                            sp.run(['kill', '-9', pid], timeout=1)
-                            logger.info(f"已终止占用端口29500的进程: {pid}")
-                        except:
-                            pass
-            except:
-                pass
-                
-        except Exception as e:
-            logger.warning(f"额外清理过程出错: {str(e)}")
-        
-        # 等待训练线程结束（最多2秒）
-        if federation_thread and federation_thread.is_alive():
-            federation_thread.join(timeout=2)
-            if federation_thread.is_alive():
-                logger.warning("训练线程未能及时结束")
-        
-        # 清除服务中的进程引用
-        if federated_service.current_process == current_federation_process:
-            federated_service.current_process = None
+        # 直接终止进程
+        federated_service.kill_process()
         
         # 重置状态
         is_federated_learning_running = False
-        current_federation_process = None
-        federation_thread = None
         
         # 发送停止消息到WebSocket
         try:
@@ -178,14 +63,15 @@ def stop_federated_learning():
         except:
             pass
         
+        logger.info("联邦学习已停止")
+        
         return jsonify({
             'status': 'success',
             'data': {
                 'is_running': is_federated_learning_running,
-                'process_terminated': terminated,
                 'timestamp': datetime.now().isoformat()
             },
-            'message': '联邦学习已停止' if terminated else '联邦学习状态已重置'
+            'message': '联邦学习已停止'
         })
         
     except Exception as e:
@@ -223,7 +109,7 @@ def start_federated_learning():
         import threading
         
         def run_federation():
-            global is_federated_learning_running, current_federation_process
+            global is_federated_learning_running
             try:
                 process, result = federated_service.start_federation(
                     config_path=config_path,
@@ -231,19 +117,15 @@ def start_federated_learning():
                     results_dir=results_dir,
                     nproc_per_node=nproc_per_node
                 )
-                # 保存进程引用
-                current_federation_process = process
                 logger.info(f"联邦学习任务完成: {result}")
             except Exception as e:
                 logger.error(f"联邦学习任务异常: {str(e)}")
             finally:
                 # 任务完成后重置状态
                 is_federated_learning_running = False
-                current_federation_process = None
         
         # 在后台线程中启动联邦学习
-        federation_thread = threading.Thread(target=run_federation, daemon=True)
-        federation_thread.start()
+        threading.Thread(target=run_federation, daemon=True).start()
         
         # 更新全局状态并立即返回
         is_federated_learning_running = True
@@ -282,22 +164,18 @@ def quick_start_federated_learning():
         import threading
         
         def run_federation():
-            global is_federated_learning_running, current_federation_process
+            global is_federated_learning_running
             try:
                 process, result = federated_service.start_federation()
-                # 保存进程引用
-                current_federation_process = process
                 logger.info(f"联邦学习任务完成: {result}")
             except Exception as e:
                 logger.error(f"联邦学习任务异常: {str(e)}")
             finally:
                 # 任务完成后重置状态
                 is_federated_learning_running = False
-                current_federation_process = None
         
         # 在后台线程中启动联邦学习
-        federation_thread = threading.Thread(target=run_federation, daemon=True)
-        federation_thread.start()
+        threading.Thread(target=run_federation, daemon=True).start()
         
         # 更新全局状态并立即返回
         is_federated_learning_running = True

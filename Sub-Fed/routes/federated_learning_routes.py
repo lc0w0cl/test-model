@@ -7,6 +7,7 @@ import logging
 import yaml
 from datetime import datetime
 from services.federated_learning_service import FederatedLearningService
+import config
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -102,7 +103,7 @@ def start_federated_learning():
             config_path = 'configs/pascal_st_ss_first.yml'
         
         exp_name = data.get('exp', 'pascal_st_ss_first')
-        results_dir = data.get('results_dir', 'results')
+        results_dir = data.get('results_dir', config.MODEL_SAVE_PATH)
         nproc_per_node = data.get('nproc_per_node', 1)
         
         # 异步启动联邦学习，立即返回

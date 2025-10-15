@@ -351,13 +351,13 @@ class FederatedLearningService:
                 new_dataset = {
                     'dataname': dataname,
                     'local_epochs': 4,
-                    'tr_batch': 512,
+                    'tr_batch': 32,
                     'val_batch': 4,
                     'nworkers': 4,
                     'optimizer': 'adamw',
                     'lr': 0.0001,
                     'weight_decay': 0.0001,
-                    'warmup_epochs': 5,
+                    'warmup_epochs': 1,
                     'task_dict': {
                         'semseg': 0,
                         'normals': 0,

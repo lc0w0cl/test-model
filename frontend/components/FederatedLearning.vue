@@ -151,7 +151,7 @@
         <el-form-item label="数据集">
           <el-select v-model="currentNode.dataset" placeholder="请选择数据集">
             <el-option label="pascalcontext" value="pascalcontext" />
-            <el-option label="nyudv2" value="nyudv2"  />
+            <el-option label="nyud" value="nyud"  />
           </el-select>
         </el-form-item>
         <el-form-item label="任务类型">

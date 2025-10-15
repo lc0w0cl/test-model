@@ -305,14 +305,14 @@ class ModelCompressionService:
             # 创建新节点
             new_node = {
                 'dataname': dataname,
-                'local_epochs': 4,
+                'local_epochs': 2,
                 'lr': 0.0001,
                 'nworkers': 4,
                 'optimizer': 'adamw',
                 'task_dict': task_dict,
-                'tr_batch': 512,
+                'tr_batch': 32,
                 'val_batch': 4,
-                'warmup_epochs': 5,
+                'warmup_epochs': 1,
                 'weight_decay': 0.0001
             }
             

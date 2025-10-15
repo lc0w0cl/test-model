@@ -350,7 +350,7 @@ class FederatedLearningService:
             if not dataset_found:
                 new_dataset = {
                     'dataname': dataname,
-                    'local_epochs': 4,
+                    'local_epochs': 2,
                     'tr_batch': 32,
                     'val_batch': 4,
                     'nworkers': 4,

@@ -679,16 +679,17 @@ const handleFilter = () => {
   loadModels()
 }
 
-const handleSizeChange = (val) => {
-  pageSize.value = val
-  currentPage.value = 1
-  loadModels()
-}
+// 分页相关方法已注释
+// const handleSizeChange = (val) => {
+//   pageSize.value = val
+//   currentPage.value = 1
+//   loadModels()
+// }
 
-const handleCurrentChange = (val) => {
-  currentPage.value = val
-  loadModels()
-}
+// const handleCurrentChange = (val) => {
+//   currentPage.value = val
+//   loadModels()
+// }
 
 const refreshModels = () => {
   loadModels()

@@ -66,15 +66,11 @@ const INTERNAL_ENDPOINTS = {
 
 // 实际API响应的模型类型定义
 interface ApiModel {
-  id: string
   name: string
-  description: string
-  type: string
-  dataset: string
-  framework: string
   path: string
-  file_exists: string
-  status: string
+  size_mb: number
+  miou: number
+  sigma_1_25: number
 }
 
 // API响应格式
@@ -111,11 +107,11 @@ export const useApiConfig = () => {
 export const useModelsApi = () => {
   // 获取模型列表
   const getModels = async (params: ModelsQueryParams = {}) => {
-    const { data } = await $fetch<ApiResponse<ModelsListResponse>>(EXTERNAL_ENDPOINTS.MODELS.LIST, {
+    const response = await $fetch<ApiResponse<ModelsListResponse>>(EXTERNAL_ENDPOINTS.MODELS.LIST, {
       method: 'GET',
       query: params
     })
-    return data
+    return response.data
   }
 
   // 获取单个模型详情

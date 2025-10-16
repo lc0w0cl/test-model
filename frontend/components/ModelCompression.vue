@@ -48,7 +48,7 @@
                 </div>
               </el-option>
             </el-select>
-            <div v-if="selectedModelInfo" class="selected-model-info">
+            <div v-if="selectedModelInfo && source === 'standalone'" class="selected-model-info">
               <el-descriptions :column="2" size="middle">
                 <el-descriptions-item label="模型名称">{{ selectedModelInfo.name }}</el-descriptions-item>
                 <el-descriptions-item label="大小">{{ selectedModelInfo.size_mb }} MB</el-descriptions-item>

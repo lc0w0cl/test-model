@@ -49,8 +49,11 @@
               </el-option>
             </el-select>
             <div v-if="selectedModelInfo" class="selected-model-info">
-              <el-descriptions :column="1" size="small">
+              <el-descriptions :column="2" size="middle">
                 <el-descriptions-item label="模型名称">{{ selectedModelInfo.name }}</el-descriptions-item>
+                <el-descriptions-item label="大小">{{ selectedModelInfo.size_mb }} MB</el-descriptions-item>
+                <el-descriptions-item label="平均交并比">{{ (selectedModelInfo.miou * 100).toFixed(1) }}%</el-descriptions-item>
+                <el-descriptions-item label="阈值准确率">{{ (selectedModelInfo.sigma_1_25 * 100).toFixed(1) }}%</el-descriptions-item>
               </el-descriptions>
             </div>
           </el-form-item>
@@ -697,6 +700,7 @@ onUnmounted(() => {
 }
 
 .selected-model-info {
+  width: 100%;
   margin-top: 15px;
   padding: 15px;
   background-color: #f8f9fa;

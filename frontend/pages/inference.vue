@@ -244,13 +244,10 @@ const isStartButtonDisabled = computed(() => {
 const loadModels = async () => {
   try {
     modelsLoading.value = true
-    const response = await modelsApi.getModels({ pageSize: 100 })
+    const response = await modelsApi.getModels()
     if (response && Array.isArray(response)) {
-      // 转换为 { name, path } 对象数组
-      allModels.value = response.map(fullPath => ({
-        name: fullPath.split('/').pop(),
-        path: fullPath
-      }));
+      // API 已经返回正确的格式，直接使用
+      allModels.value = response;
     } else {
       allModels.value = [];
     }
@@ -259,8 +256,8 @@ const loadModels = async () => {
     ElMessage.error('加载模型列表失败')
     // 使用模拟数据作为后备
     allModels.value = [
-      { name: 'checkpoint.pth', path: '/fake/path/checkpoint.pth' },
-      { name: 'model_v2.pt', path: '/fake/path/model_v2.pt' }
+      { name: 'checkpoint.pth', path: '/fake/path/checkpoint.pth', size_mb: 100, miou: 0.75, sigma_1_25: 0.85 },
+      { name: 'model_v2.pt', path: '/fake/path/model_v2.pt', size_mb: 150, miou: 0.80, sigma_1_25: 0.90 }
     ]
   } finally {
     modelsLoading.value = false

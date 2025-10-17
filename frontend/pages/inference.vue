@@ -55,6 +55,10 @@
                       >
                         <img :src="image.url" :alt="image.filename" class="gallery-image" />
                       </div>
+                      <div class="gallery-item add-button" @click="handleAddImage">
+                        <el-icon class="add-icon" :size="32"><Plus /></el-icon>
+            
+                      </div>
                       <el-empty v-if="imageList.length === 0" description="暂无图片" />
                     </div>
                   </el-form-item>
@@ -358,6 +362,11 @@ const getSelectedDatasetName = (datasetId) => {
   return dataset ? dataset.name : '未知数据集'
 }
 
+// 处理添加图片按钮点击
+const handleAddImage = () => {
+  ElMessage.info('图片上传功能开发中...')
+}
+
 onMounted(() => {
   loadModels()
   loadAvailableImages()
@@ -548,5 +557,38 @@ onMounted(() => {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.gallery-item.add-button {
+  border: 2px dashed #dcdfe6;
+  background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+
+.gallery-item.add-button:hover {
+  border-color: #409eff;
+  background-color: #f0f7ff;
+}
+
+.add-icon {
+  color: #909399;
+}
+
+.gallery-item.add-button:hover .add-icon {
+  color: #409eff;
+}
+
+.add-text {
+  font-size: 12px;
+  color: #909399;
+}
+
+.gallery-item.add-button:hover .add-text {
+  color: #409eff;
 }
 </style>

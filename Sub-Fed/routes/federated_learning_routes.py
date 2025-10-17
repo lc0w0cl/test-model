@@ -128,6 +128,7 @@ def start_federated_learning():
         # 在后台线程中启动联邦学习
         threading.Thread(target=run_federation, daemon=True).start()
         
+        
         # 更新全局状态并立即返回
         is_federated_learning_running = True
         

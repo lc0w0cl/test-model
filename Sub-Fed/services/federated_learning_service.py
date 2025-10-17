@@ -22,6 +22,7 @@ class FederatedLearningService:
         self.logger = logging.getLogger(__name__)
         self.websocket_callback: Optional[Callable] = None
         self.current_process = None  # 存储当前运行的进程
+        self.test_process = None  # 存储测试进程
     
     def set_websocket_callback(self, callback: Callable):
         """设置WebSocket回调函数用于发送实时输出"""
@@ -269,6 +270,18 @@ class FederatedLearningService:
                 if return_code == 0:
                     self.logger.info("联邦学习训练完成")
                     self.send_websocket_message_sync('success', '联邦学习训练已完成')
+                    
+                    # 训练完成后自动执行测试
+                    self.logger.info("开始执行模型测试...")
+                    self.send_websocket_message_sync('info', '开始执行模型测试...')
+                    
+                    test_result = self._run_test(
+                        exp_name=exp_name,
+                        results_dir=results_dir,
+                        gpu_id=gpu_id,
+                        work_dir=work_dir
+                    )
+                    
                     return (process, {
                         'status': 'completed',
                         'command': ' '.join(command),
@@ -276,7 +289,8 @@ class FederatedLearningService:
                         'config_path': config_path,
                         'exp_name': exp_name,
                         'results_dir': results_dir,
-                        'message': '联邦学习训练已完成'
+                        'message': '联邦学习训练已完成',
+                        'test_result': test_result
                     })
                 else:
                     stderr_output = ""
@@ -540,3 +554,173 @@ class FederatedLearningService:
   
 
 
+
+    def _run_test(self, exp_name, results_dir, gpu_id, work_dir):
+        """
+        运行模型测试 - 执行test.py文件
+        
+        Args:
+            exp_name: 实验名称
+            results_dir: 结果保存目录
+            gpu_id: GPU ID
+            work_dir: 工作目录（FedHCA2）
+            
+        Returns:
+            dict: 测试结果信息
+        """
+        try:
+            self.logger.info("开始执行模型测试")
+            
+            # 构建测试命令
+            test_command = [
+                'python', 'test.py',
+                '--exp', exp_name,
+                '--results_dir', results_dir,
+                '--evaluate',
+                '--save',
+                '--gpu_id', '0'  # 始终使用索引0，因为CUDA_VISIBLE_DEVICES已经限定了GPU
+            ]
+            
+            self.logger.info(f"执行测试命令: {' '.join(test_command)}")
+            self.send_websocket_message_sync('info', f"执行测试命令: {' '.join(test_command)}")
+            
+            # 设置环境变量
+            env = os.environ.copy()
+            env['CUDA_VISIBLE_DEVICES'] = str(gpu_id)
+            
+            # 执行测试进程
+            test_process = subprocess.Popen(
+                test_command,
+                cwd=work_dir,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=0,
+                universal_newlines=True,
+                env=env,
+                preexec_fn=os.setpgrp if hasattr(os, 'setpgrp') else None
+            )
+            
+            # 保存测试进程引用
+            self.test_process = test_process
+            
+            # 实时捕获测试输出
+            if test_process.stdout:
+                output_buffer = ""
+                while True:
+                    # 检查进程是否结束
+                    if test_process.poll() is not None:
+                        # 读取剩余输出
+                        remaining = test_process.stdout.read()
+                        if remaining:
+                            output_buffer += remaining
+                            lines = output_buffer.split('\n')
+                            for line in lines:
+                                if line.strip():
+                                    self.logger.info(line.strip())
+                                    self.send_websocket_message_sync('test_output', line.strip())
+                        break
+                    
+                    # 尝试读取输出
+                    try:
+                        if sys.platform != 'win32':
+                            import select
+                            ready, _, _ = select.select([test_process.stdout], [], [], 0.1)
+                            if ready:
+                                char = test_process.stdout.read(1)
+                                if char:
+                                    output_buffer += char
+                                    if char == '\n':
+                                        lines = output_buffer.split('\n')
+                                        for line in lines[:-1]:
+                                            if line.strip():
+                                                self.logger.info(line.strip())
+                                                self.send_websocket_message_sync('test_output', line.strip())
+                                        output_buffer = lines[-1] if lines else ""
+                        else:
+                            char = test_process.stdout.read(1)
+                            if char:
+                                output_buffer += char
+                                if char == '\n':
+                                    line = output_buffer.strip()
+                                    if line:
+                                        self.logger.info(line)
+                                        self.send_websocket_message_sync('test_output', line)
+                                    output_buffer = ""
+                    except:
+                        try:
+                            if test_process.stdout:
+                                output = test_process.stdout.readline()
+                                if output:
+                                    self.logger.info(output.strip())
+                                    self.send_websocket_message_sync('test_output', output.strip())
+                        except:
+                            pass
+            
+            # 等待测试进程完成（超时1小时）
+            try:
+                test_return_code = test_process.wait(timeout=3600)
+            except subprocess.TimeoutExpired:
+                self.logger.warning("测试进程运行超时，强制终止")
+                self.kill_test_process()
+                test_return_code = -1
+            
+            # 清除测试进程引用
+            self.test_process = None
+            
+            if test_return_code == 0:
+                self.logger.info("模型测试完成")
+                self.send_websocket_message_sync('success', '模型测试已完成')
+                
+                # 尝试读取测试结果文件
+                test_results_file = os.path.join(results_dir, exp_name, 'test_results.txt')
+                test_results = None
+                if os.path.exists(test_results_file):
+                    try:
+                        with open(test_results_file, 'r') as f:
+                            test_results = f.read()
+                        self.logger.info(f"测试结果: {test_results}")
+                        self.send_websocket_message_sync('test_results', test_results)
+                    except Exception as e:
+                        self.logger.warning(f"读取测试结果文件失败: {str(e)}")
+                
+                return {
+                    'status': 'completed',
+                    'command': ' '.join(test_command),
+                    'message': '模型测试已完成',
+                    'test_results': test_results
+                }
+            else:
+                error_msg = f"测试失败，返回码: {test_return_code}"
+                self.logger.error(error_msg)
+                self.send_websocket_message_sync('error', error_msg)
+                return {
+                    'status': 'failed',
+                    'command': ' '.join(test_command),
+                    'return_code': test_return_code,
+                    'message': error_msg
+                }
+                
+        except Exception as e:
+            error_msg = f"执行测试异常: {str(e)}"
+            self.logger.error(error_msg)
+            self.send_websocket_message_sync('error', error_msg)
+            self.test_process = None
+            return {
+                'status': 'error',
+                'message': error_msg
+            }
+    
+    def kill_test_process(self):
+        """
+        强制终止测试进程
+        """
+        if self.test_process:
+            try:
+                if hasattr(os, 'killpg'):
+                    os.killpg(os.getpgid(self.test_process.pid), signal.SIGTERM)
+                else:
+                    self.test_process.terminate()
+                self.logger.info("测试进程已终止")
+            except Exception as e:
+                self.logger.error(f"终止测试进程失败: {str(e)}")

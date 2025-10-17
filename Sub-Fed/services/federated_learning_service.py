@@ -15,7 +15,7 @@ import sys
 
 # 添加项目根目录到 Python 路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import DEFAULT_GPU_ID
+from config import DEFAULT_GPU_ID, FEDERATION_TEST_MODE
 
 class FederatedLearningService:
     def __init__(self):
@@ -110,9 +110,49 @@ class FederatedLearningService:
                     pass
             finally:
                 self.current_process = None
+    
+    def _generate_test_logs(self):
+        """生成模拟的训练日志"""
+        import time
+        test_logs = [
+            ("初始化联邦学习环境...", 0.5),
+            ("加载配置文件成功", 0.3),
+            ("初始化模型...", 0.5),
+            ("模型初始化完成", 0.3),
+            ("开始联邦学习训练...", 0.5),
+            ("Epoch 1/10: 正在训练第1个epoch", 1.0),
+            ("100%|████████████████████████| 100/100 [00:30<00:00, 3.33it/s]", 0.5),
+            ("Epoch 1完成 - 平均损失: 0.8234", 0.5),
+            ("Epoch 2/10: 正在训练第2个epoch", 1.0),
+            ("100%|████████████████████████| 100/100 [00:30<00:00, 3.33it/s]", 0.5),
+            ("Epoch 2完成 - 平均损失: 0.7156", 0.5),
+            ("Epoch 3/10: 正在训练第3个epoch", 1.0),
+            ("100%|████████████████████████| 100/100 [00:30<00:00, 3.33it/s]", 0.5),
+            ("Epoch 3完成 - 平均损失: 0.6234", 0.5),
+            ("Epoch 4/10: 正在训练第4个epoch", 1.0),
+            ("100%|████████████████████████| 100/100 [00:30<00:00, 3.33it/s]", 0.5),
+            ("Epoch 4完成 - 平均损失: 0.5643", 0.5),
+            ("Epoch 5/10: 正在训练第5个epoch", 1.0),
+            ("100%|████████████████████████| 100/100 [00:30<00:00, 3.33it/s]", 0.5),
+            ("Epoch 5完成 - 平均损失: 0.5123", 0.5),
+            ("模型聚合...", 0.5),
+            ("聚合完成", 0.3),
+            ("保存模型检查点...", 0.5),
+            ("检查点保存完成", 0.3),
+            ("联邦学习训练完成", 0.5),
+            ("训练总耗时: 2分30秒", 0.0)
+        ]
+        
+        for log_msg, delay in test_logs:
+            self.logger.info(f"[测试模式] {log_msg}")
+            self.send_websocket_message_sync('output', log_msg)
+            time.sleep(delay)
+    
     def start_federation(self, config_path, **kwargs):
         """
         启动联邦学习 - 执行训练命令
+        
+        在测试模式下，使用模拟日志代替实际训练
         
         Args:
             federation_config: 联邦配置 (可选)
@@ -122,21 +162,55 @@ class FederatedLearningService:
             tuple: (进程对象, 执行结果字典)
         """
         try:
-            # 检查并清理占用的端口
-            self.logger.info("检查并清理占用的端口")
-            self._cleanup_occupied_ports()
-            
-            # 构建训练命令
+            # 获取配置参数
             config_path = kwargs.get('config_path', config_path)
             exp_name = kwargs.get('exp', 'pascal_st_ss')
             results_dir = kwargs.get('results_dir', 'results')
             nproc_per_node = kwargs.get('nproc_per_node', 1)
+            work_dir = 'FedHCA2'
+            gpu_id = kwargs.get('gpu_id', DEFAULT_GPU_ID)
+            
+            # 检查是否为测试模式
+            if FEDERATION_TEST_MODE:
+                self.logger.info("[测试模式] 启动联邦学习（模拟模式）")
+                self.send_websocket_message_sync('info', "[测试模式] 启动联邦学习（模拟模式）")
+                self.send_websocket_message_sync('info', f"[测试模式] 配置路径: {config_path}")
+                self.send_websocket_message_sync('info', f"[测试模式] 工作目录: {work_dir}")
+                self.send_websocket_message_sync('info', f"[测试模式] 使用GPU: {gpu_id}")
+                
+                # 生成并输出模拟日志
+                self._generate_test_logs()
+                
+                # 执行测试（_run_test 不跳过）
+                self.logger.info("[测试模式] 开始执行模型测试...")
+                self.send_websocket_message_sync('info', "[测试模式] 开始执行模型测试...")
+                
+                test_result = self._run_test(
+                    exp_name=exp_name,
+                    results_dir=results_dir,
+                    gpu_id=gpu_id,
+                    work_dir=work_dir
+                )
+                
+                self.logger.info("[测试模式] 联邦学习模拟训练完成")
+                self.send_websocket_message_sync('success', '[测试模式] 联邦学习模拟训练已完成')
+                
+                return (None, {
+                    'status': 'completed',
+                    'mode': 'test',
+                    'config_path': config_path,
+                    'exp_name': exp_name,
+                    'results_dir': results_dir,
+                    'message': '[测试模式] 联邦学习模拟训练已完成',
+                    'test_result': test_result
+                })
+            
+            # 正常模式：执行实际训练
+            # 检查并清理占用的端口
+            self.logger.info("检查并清理占用的端口")
+            self._cleanup_occupied_ports()
             
             # 切换到FedHCA2目录
-            work_dir = 'FedHCA2'
-            
-            # 从配置文件或参数中获取 GPU ID
-            gpu_id = kwargs.get('gpu_id', DEFAULT_GPU_ID)
             
             # 设置 CUDA_VISIBLE_DEVICES 环境变量
             env = os.environ.copy()

@@ -13,24 +13,10 @@ ST_Datasets:
   optimizer: adamw
   task_dict:
     depth: 0
-    edge: 1
+    edge: 2
     normals: 0
     semseg: 0
   tr_batch: 32
   val_batch: 4
   warmup_epochs: 1
-  weight_decay: 0.0001
-- dataname: cityscapes
-  local_epochs: 4
-  lr: 0.0001
-  nworkers: 4
-  optimizer: adamw
-  task_dict:
-    depth: 0
-    edge: 1
-    normals: 0
-    semseg: 0
-  tr_batch: 512
-  val_batch: 4
-  warmup_epochs: 5
   weight_decay: 0.0001

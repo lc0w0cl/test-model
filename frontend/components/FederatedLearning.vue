@@ -709,3 +709,317 @@ onUnmounted(() => {
   stopStatusCheck()
 })
 </script>
+
+<style scoped>
+.federation-page {
+  padding: 20px;
+}
+
+.main-card {
+  min-height: 600px;
+}
+
+.control-panel {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.nodes-container {
+  margin-bottom: 20px;
+}
+
+.nodes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.nodes-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.loading-container {
+  padding: 20px;
+}
+
+.participant-col {
+  margin-bottom: 16px;
+}
+
+.participant-card {
+  height: 100%;
+  transition: all 0.3s;
+}
+
+.participant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.participant-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-item {
+  margin-bottom: 0;
+}
+
+.task-card {
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+
+.task-card:hover {
+  border-color: #409eff;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.2);
+}
+
+.task-card.selected-task {
+  border-color: #409eff;
+  background-color: #f0f7ff;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.3);
+}
+
+.task-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.task-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.task-details {
+  margin-top: 0;
+}
+
+.simulated-nodes-section {
+  margin-top: 30px;
+}
+
+.node-col {
+  margin-bottom: 16px;
+}
+
+.node-card {
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+  height: 100%;
+}
+
+.node-card:hover {
+  border-color: #409eff;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.2);
+}
+
+.node-card.selected-node {
+  border-color: #409eff;
+  background-color: #f0f7ff;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.3);
+}
+
+.node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.node-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.node-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ebeef5;
+}
+
+.federation-results {
+  margin-top: 30px;
+  padding: 20px 0;
+  border-top: 2px solid #ebeef5;
+}
+
+.federation-results h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.training-messages-card {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+}
+
+.messages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.messages-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.training-messages-container {
+  min-height: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  padding: 12px;
+  background-color: #fafafa;
+}
+
+.no-messages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #909399;
+  font-size: 14px;
+}
+
+.training-message {
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+  border-left: 4px solid #909399;
+  background-color: #fff;
+  font-size: 13px;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.message-type {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.message-timestamp {
+  color: #909399;
+  font-size: 12px;
+}
+
+.message-content {
+  color: #333;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  line-height: 1.5;
+}
+
+/* 消息类型样式 */
+.training-message.message-info {
+  border-left-color: #409eff;
+  background-color: #f0f7ff;
+}
+
+.training-message.message-info .message-type {
+  color: #409eff;
+}
+
+.training-message.message-success {
+  border-left-color: #67c23a;
+  background-color: #f0f9ff;
+}
+
+.training-message.message-success .message-type {
+  color: #67c23a;
+}
+
+.training-message.message-warning {
+  border-left-color: #e6a23c;
+  background-color: #fdf6ec;
+}
+
+.training-message.message-warning .message-type {
+  color: #e6a23c;
+}
+
+.training-message.message-error {
+  border-left-color: #f56c6c;
+  background-color: #fef0f0;
+}
+
+.training-message.message-error .message-type {
+  color: #f56c6c;
+}
+
+/* 进度消息样式 */
+.training-message.message-progress {
+  border-left-color: #409eff;
+  background-color: #f0f7ff;
+}
+
+.training-message.message-progress .message-type {
+  color: #409eff;
+}
+
+.training-message.message-output {
+  border-left-color: #909399;
+  background-color: #f5f7fa;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+</style>

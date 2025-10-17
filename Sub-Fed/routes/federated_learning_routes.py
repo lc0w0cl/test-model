@@ -97,12 +97,12 @@ def start_federated_learning():
         
     # 支持自定义参数
         # 根据是否为工作流模式确定配置文件路径
-        if data.get('workflow'):
+        if data.get('type') == 'workflow':
             config_path = 'configs/federated_workflow.yml'
-            exp_name = data.get('exp', 'federated_workflow')
+            exp_name = 'workflow'
         else:
             config_path = 'configs/federated.yml'
-            exp_name = data.get('exp', 'federated')
+        
         
         results_dir = data.get('results_dir', config.MODEL_SAVE_PATH)
         nproc_per_node = data.get('nproc_per_node', 1)

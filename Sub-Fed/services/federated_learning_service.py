@@ -644,6 +644,7 @@ class FederatedLearningService:
         """
         try:
             self.logger.info("开始执行模型测试")
+            self.send_websocket_message_sync('output', '开始执行模型测试...')
             
             # 构建测试命令
             test_command = [
@@ -656,7 +657,7 @@ class FederatedLearningService:
             ]
             
             self.logger.info(f"执行测试命令: {' '.join(test_command)}")
-            self.send_websocket_message_sync('info', f"执行测试命令: {' '.join(test_command)}")
+            self.send_websocket_message_sync('output', f"执行测试命令: {' '.join(test_command)}")
             
             # 设置环境变量
             env = os.environ.copy()
@@ -692,7 +693,7 @@ class FederatedLearningService:
                             for line in lines:
                                 if line.strip():
                                     self.logger.info(line.strip())
-                                    self.send_websocket_message_sync('test_output', line.strip())
+                                    self.send_websocket_message_sync('output', line.strip())
                         break
                     
                     # 尝试读取输出
@@ -709,7 +710,7 @@ class FederatedLearningService:
                                         for line in lines[:-1]:
                                             if line.strip():
                                                 self.logger.info(line.strip())
-                                                self.send_websocket_message_sync('test_output', line.strip())
+                                                self.send_websocket_message_sync('output', line.strip())
                                         output_buffer = lines[-1] if lines else ""
                         else:
                             char = test_process.stdout.read(1)
@@ -719,7 +720,7 @@ class FederatedLearningService:
                                     line = output_buffer.strip()
                                     if line:
                                         self.logger.info(line)
-                                        self.send_websocket_message_sync('test_output', line)
+                                        self.send_websocket_message_sync('output', line)
                                     output_buffer = ""
                     except:
                         try:
@@ -727,7 +728,7 @@ class FederatedLearningService:
                                 output = test_process.stdout.readline()
                                 if output:
                                     self.logger.info(output.strip())
-                                    self.send_websocket_message_sync('test_output', output.strip())
+                                    self.send_websocket_message_sync('output', output.strip())
                         except:
                             pass
             
@@ -744,7 +745,7 @@ class FederatedLearningService:
             
             if test_return_code == 0:
                 self.logger.info("模型测试完成")
-                self.send_websocket_message_sync('success', '模型测试已完成')
+                self.send_websocket_message_sync('output', '模型测试已完成')
                 
                 # 尝试读取测试结果文件
                 test_results_file = os.path.join(results_dir, exp_name, 'test_results.txt')
@@ -754,7 +755,7 @@ class FederatedLearningService:
                         with open(test_results_file, 'r') as f:
                             test_results = f.read()
                         self.logger.info(f"测试结果: {test_results}")
-                        self.send_websocket_message_sync('test_results', test_results)
+                        self.send_websocket_message_sync('output', f"测试结果:\n{test_results}")
                     except Exception as e:
                         self.logger.warning(f"读取测试结果文件失败: {str(e)}")
                 

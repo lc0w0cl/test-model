@@ -402,18 +402,12 @@ const addParticipant = async () => {
 const removeParticipant = async () => {
   if (!selectedParticipant.value) return
   try {
-    let result
-    if (props.source === 'workflow') {
-      result = await federatedLearningApi.removeWorkflowParticipant({
-        dataname: selectedParticipant.value.dataname,
-        task: selectedParticipant.value.task
-      })
-    } else {
-      result = await federatedLearningApi.removeParticipant({
-        dataname: selectedParticipant.value.dataname,
-        task: selectedParticipant.value.task
-      })
-    }
+    const config_type = props.source === 'workflow' ? 'workflow' : 'default'
+    const result = await federatedLearningApi.removeParticipant({
+      dataname: selectedParticipant.value.dataname,
+      task: selectedParticipant.value.task,
+      config_type: config_type
+    })
     if (result.status === 'success') {
       ElMessage.success(result.message || '参与者删除成功')
       selectedTaskKey.value = null

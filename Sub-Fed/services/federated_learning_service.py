@@ -551,18 +551,23 @@ class FederatedLearningService:
         except Exception as e:
             raise ValueError(f"获取参与者列表失败: {str(e)}")
     
-    def remove_participant(self, dataname: str, task: str) -> Dict[str, Any]:
+    def remove_participant(self, dataname: str, task: str, config_type: str = 'default') -> Dict[str, Any]:
         """
         移除联邦学习参与者，修改配置文件
         
         Args:
             dataname: 数据集名称
             task: 任务名称
+            config_type: 配置类型，'workflow' 表示使用 federated_workflow.yml，其他值使用 federated.yml
             
         Returns:
             dict: 移除结果
         """
-        config_path = 'FedHCA2/configs/federated.yml'
+        # 根据配置类型选择配置文件
+        if config_type == 'workflow':
+            config_path = 'FedHCA2/configs/federated_workflow.yml'
+        else:
+            config_path = 'FedHCA2/configs/federated.yml'
         
         try:
             # 读取现有配置

@@ -283,11 +283,18 @@ def get_federated_participants():
 
 @federated_learning_bp.route('/api/federated-learning/remove-participant', methods=['POST'])
 def remove_federated_participant():
-    """移除联邦学习参与者接口"""
+    """移除联邦学习参与者接口
+    
+    支持参数:
+    - dataname: 数据集名称 (必需)
+    - task: 任务名称 (必需)
+    - config_type: 配置类型，'workflow' 表示使用 federated_workflow.yml，其他值使用 federated.yml (可选，默认为 'default')
+    """
     try:
         data = request.get_json()
         dataname = data.get('dataname')
         task = data.get('task')
+        config_type = data.get('config_type', 'default')
         
         if not dataname or not task:
             return jsonify({
@@ -295,11 +302,13 @@ def remove_federated_participant():
                 'message': '缺少必要参数: dataname和task'
             }), 400
         
-        result = federated_service.remove_participant(dataname, task)
+        result = federated_service.remove_participant(dataname, task, config_type)
+        
+        config_name = 'federated_workflow.yml' if config_type == 'workflow' else 'federated.yml'
         return jsonify({
             'status': 'success',
             'data': result,
-            'message': f'成功移除参与者: {dataname} - {task}'
+            'message': f'成功从{config_name}移除参与者: {dataname} - {task}'
         })
     except Exception as e:
         return jsonify({

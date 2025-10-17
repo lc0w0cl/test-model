@@ -256,7 +256,7 @@ class ModelCompressionService:
         try:
             config_path = os.path.join(
                 os.path.dirname(os.path.dirname(__file__)),
-                'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
+                'FedHCA2/configs/federated_workflow.yml'
             )
             
             # 读取现有配置

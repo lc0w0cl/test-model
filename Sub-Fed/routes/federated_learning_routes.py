@@ -98,11 +98,12 @@ def start_federated_learning():
     # 支持自定义参数
         # 根据是否为工作流模式确定配置文件路径
         if data.get('workflow'):
-            config_path = 'configs/pascal_st_ss_first_workflow.yml'
+            config_path = 'configs/federated_workflow.yml'
+            exp_name = data.get('exp', 'federated_workflow')
         else:
             config_path = 'configs/federated.yml'
+            exp_name = data.get('exp', 'federated')
         
-        exp_name = data.get('exp', 'federated')
         results_dir = data.get('results_dir', config.MODEL_SAVE_PATH)
         nproc_per_node = data.get('nproc_per_node', 1)
         
@@ -314,7 +315,7 @@ def federated_test():
 @federated_learning_bp.route('/api/workflow/federation/participants', methods=['GET'])
 def get_workflow_federation_participant():
     """获取联邦学习工作流参与者列表（从配置文件读取）"""
-    config_path = 'FedHCA2/configs/pascal_st_ss_first_workflow.yml'
+    config_path = 'FedHCA2/configs/federated_workflow.yml'
     
     try:
         # 读取配置文件

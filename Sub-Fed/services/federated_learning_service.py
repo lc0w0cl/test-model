@@ -194,6 +194,7 @@ class FederatedLearningService:
                                 lines = output_buffer.split('\n')
                                 for line in lines:
                                     if line.strip():
+                                        self.logger.info(line.strip())
                                         self.send_websocket_message_sync('output', line.strip())
                             break
                         
@@ -211,6 +212,7 @@ class FederatedLearningService:
                                             # 输出当前行（进度条）
                                             current_line = output_buffer.split('\n')[-1].replace('\r', '')
                                             if current_line.strip():
+                                                self.logger.info(current_line.strip())
                                                 self.send_websocket_message_sync('progress', current_line.strip())
                                             # 清除当前行缓冲
                                             lines = output_buffer.split('\n')
@@ -223,6 +225,7 @@ class FederatedLearningService:
                                             lines = output_buffer.split('\n')
                                             for line in lines[:-1]:  # 除了最后一个空行
                                                 if line.strip() and not line.endswith('\r'):
+                                                    self.logger.info(line.strip())
                                                     self.send_websocket_message_sync('output', line.strip())
                                             output_buffer = lines[-1] if lines else ""
                             else:
@@ -234,8 +237,10 @@ class FederatedLearningService:
                                         line = output_buffer.strip()
                                         if line:
                                             if '\r' in output_buffer and char == '\r':
+                                                self.logger.info(line)
                                                 self.send_websocket_message_sync('progress', line)
                                             else:
+                                                self.logger.info(line)
                                                 self.send_websocket_message_sync('output', line)
                                         output_buffer = ""
                         except:
@@ -244,6 +249,7 @@ class FederatedLearningService:
                                 if process.stdout:
                                     output = process.stdout.readline()
                                     if output:
+                                        self.logger.info(output.strip())
                                         self.send_websocket_message_sync('output', output.strip())
                             except:
                                 pass

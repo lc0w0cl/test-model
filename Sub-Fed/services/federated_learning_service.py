@@ -11,6 +11,11 @@ import subprocess
 import signal
 from typing import Dict, List, Any, Optional, Callable
 from datetime import datetime
+import sys
+
+# 添加项目根目录到 Python 路径
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config import DEFAULT_GPU_ID
 
 class FederatedLearningService:
     def __init__(self):
@@ -129,6 +134,13 @@ class FederatedLearningService:
             # 切换到FedHCA2目录
             work_dir = 'FedHCA2'
             
+            # 从配置文件或参数中获取 GPU ID
+            gpu_id = kwargs.get('gpu_id', DEFAULT_GPU_ID)
+            
+            # 设置 CUDA_VISIBLE_DEVICES 环境变量
+            env = os.environ.copy()
+            env['CUDA_VISIBLE_DEVICES'] = str(gpu_id)
+            
             command = [
                 'torchrun',
                 f'--nproc_per_node={nproc_per_node}',
@@ -140,10 +152,12 @@ class FederatedLearningService:
             
             self.logger.info(f"启动联邦学习训练: {' '.join(command)}")
             self.logger.info(f"工作目录: {work_dir}")
+            self.logger.info(f"使用 GPU: {gpu_id}")
             
             # 发送启动消息到前端
             self.send_websocket_message_sync('info', f"启动联邦学习训练: {' '.join(command)}")
             self.send_websocket_message_sync('info', f"工作目录: {work_dir}")
+            self.send_websocket_message_sync('info', f"使用 GPU: {gpu_id}")
             
             # 在当前线程中执行训练
             try:
@@ -159,6 +173,7 @@ class FederatedLearningService:
                     text=True,
                     bufsize=0,  # 无缓冲以实时捕获输出
                     universal_newlines=True,
+                    env=env,  # 传入包含 CUDA_VISIBLE_DEVICES 的环境变量
                     preexec_fn=os.setpgrp if hasattr(os, 'setpgrp') else None  # 使用setpgrp创建进程组
                 )
                 

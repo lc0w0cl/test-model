@@ -5,19 +5,6 @@ import random
 # 创建 Blueprint
 model_bp = Blueprint('model_bp', __name__)
 
-def extract_model_id(full_path, base_dir):
-    """
-    从完整路径中提取模型ID
-    例如: /home/.../save_model/pascal_st_ss_first/checkpoints/checkpoint.pth
-    返回: pascal_st_ss_first
-    """
-    # 确保 base_dir 以斜杠结尾
-    if not base_dir.endswith(os.sep):
-        base_dir += os.sep
-        
-    relative_path = full_path.replace(base_dir, '')
-    parts = relative_path.split(os.sep)
-    return parts[0] if parts else 'unknown'
 
 @model_bp.route('/api/models', methods=['GET'])
 def get_model_work():
@@ -35,8 +22,9 @@ def get_model_work():
                     if file.endswith('.pth'):
                         full_path = os.path.join(root, file)
                         
-                        # 提取模型ID（父目录名）
-                        model_id = extract_model_id(full_path, model_dir)
+                        # 构建相对于 model_dir 的相对路径作为模型名称
+                        relative_path = os.path.relpath(full_path, model_dir)
+                        model_id = relative_path
                         
                         # 获取文件大小
                         size_bytes = os.path.getsize(full_path)

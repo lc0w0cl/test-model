@@ -345,7 +345,7 @@ class FederatedLearningService:
         Returns:
             dict: 添加结果
         """
-        config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+        config_path = 'FedHCA2/configs/federated.yml'
         
         try:
             # 读取现有配置
@@ -417,7 +417,7 @@ class FederatedLearningService:
         Returns:
             dict: 参与者列表信息
         """
-        config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+        config_path = 'FedHCA2/configs/federated.yml'
         
         try:
             # 读取配置文件
@@ -474,7 +474,7 @@ class FederatedLearningService:
         Returns:
             dict: 移除结果
         """
-        config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+        config_path = 'FedHCA2/configs/federated.yml'
         
         try:
             # 读取现有配置

@@ -95,14 +95,14 @@ def start_federated_learning():
         
         data = request.get_json() if request.get_json() else {}
         
-        # 支持自定义参数
+    # 支持自定义参数
         # 根据是否为工作流模式确定配置文件路径
         if data.get('workflow'):
             config_path = 'configs/pascal_st_ss_first_workflow.yml'
         else:
-            config_path = 'configs/pascal_st_ss_first.yml'
+            config_path = 'configs/federated.yml'
         
-        exp_name = data.get('exp', 'pascal_st_ss_first')
+        exp_name = data.get('exp', 'federated')
         results_dir = data.get('results_dir', config.MODEL_SAVE_PATH)
         nproc_per_node = data.get('nproc_per_node', 1)
         
@@ -245,7 +245,7 @@ def get_federation_status(federation_id):
 def get_federation_config():
     """获取联邦学习配置文件内容"""
     try:
-        config_path = 'FedHCA2/configs/pascal_st_ss_first.yml'
+        config_path = 'FedHCA2/configs/federated.yml'
         with open(config_path, 'r', encoding='utf-8') as f:
             config_content = f.read()
         

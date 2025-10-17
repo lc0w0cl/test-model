@@ -126,6 +126,16 @@ def main(dataset="cityscapes", ratio=90, method="prune_pt", dest='save_model', b
         'retrain_lr': config.RETRAIN_LR if hasattr(config, 'RETRAIN_LR') else None
     }
     
+    # 中文指标名称映射
+    metric_name_map = {
+        "mIoU": "平均交并比",
+        "Pixel Acc": "像素准确率",
+        "err": "错误率",
+        "abs_err": "绝对误差",
+        "rel_err": "相对误差",
+        "sigma_1.25": "准确率 (阈值1.25)"
+    }
+    
     # 通过WebSocket发送训练完成的最终结果到前端
     if websocket_service:
         try:
@@ -145,7 +155,11 @@ def main(dataset="cityscapes", ratio=90, method="prune_pt", dest='save_model', b
                     if isinstance(metrics, dict):
                         for metric_name, value in metrics.items():
                             if isinstance(value, (int, float)):
-                                metric_msg = f"  {task} - {metric_name}: {value:.4f}"
+                                chinese_name = metric_name_map.get(metric_name, "")
+                                if chinese_name:
+                                    metric_msg = f"  {task} - {metric_name} ({chinese_name}): {value:.4f}"
+                                else:
+                                    metric_msg = f"  {task} - {metric_name}: {value:.4f}"
                                 websocket_service.send_system_message(metric_msg, level='info')
             
             # 发送模型保存路径信息

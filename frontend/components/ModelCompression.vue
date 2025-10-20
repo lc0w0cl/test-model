@@ -52,8 +52,16 @@
               <el-descriptions :column="2" size="middle">
                 <el-descriptions-item label="模型名称">{{ selectedModelInfo.name }}</el-descriptions-item>
                 <el-descriptions-item label="大小">{{ selectedModelInfo.size_mb }} MB</el-descriptions-item>
-                <el-descriptions-item label="平均交并比">{{ (selectedModelInfo.miou * 100).toFixed(1) }}%</el-descriptions-item>
-                <el-descriptions-item label="阈值准确率">{{ (selectedModelInfo.sigma_1_25 * 100).toFixed(1) }}%</el-descriptions-item>
+                <template v-if="parsedMetrics && Object.keys(parsedMetrics).length > 0">
+                  <el-descriptions-item
+                    v-for="(value, key) in parsedMetrics"
+                    :key="key"
+                    :label="key"
+                  >
+                    {{ value }}
+                  </el-descriptions-item>
+                </template>
+                <el-descriptions-item v-else label="性能指标">暂无数据</el-descriptions-item>
               </el-descriptions>
             </div>
           </el-form-item>
@@ -279,6 +287,34 @@ const selectedModelInfo = computed(() => {
     };
   }
 
+  return null;
+});
+
+// 解析性能指标
+const parsedMetrics = computed(() => {
+  if (!selectedModelInfo.value || !selectedModelInfo.value.metrics) {
+    return null;
+  }
+  
+  const metricsStr = selectedModelInfo.value.metrics;
+  
+  // 如果已经是对象，直接返回
+  if (typeof metricsStr === 'object') {
+    return metricsStr;
+  }
+  
+  // 如果是字符串，尝试解析
+  if (typeof metricsStr === 'string' && metricsStr.trim()) {
+    try {
+      // 将 Python 字典格式转换为 JSON 格式
+      const jsonStr = metricsStr.replace(/'/g, '"');
+      return JSON.parse(jsonStr);
+    } catch (error) {
+      console.error('解析性能指标失败:', error);
+      return null;
+    }
+  }
+  
   return null;
 });
 

@@ -1,9 +1,39 @@
 from flask import Blueprint, jsonify
 import os
-import random
+import ast
 
 # 创建 Blueprint
 model_bp = Blueprint('model_bp', __name__)
+
+
+def read_performance_metrics(model_dir_path):
+    """
+    读取模型目录下的 test_results.txt 文件，获取性能指标
+    如果同级目录不存在，则向上一级目录查找
+    
+    Args:
+        model_dir_path: 模型所在目录路径
+    
+    Returns:
+        str: 性能指标内容，如果文件不存在则返回空字符串
+    """
+    # 先在同级目录查找
+    test_results_path = os.path.join(model_dir_path, 'test_results.txt')
+    
+    if not os.path.exists(test_results_path):
+        # 同级目录不存在，尝试在上一级目录查找
+        parent_dir = os.path.dirname(model_dir_path)
+        test_results_path = os.path.join(parent_dir, 'test_results.txt')
+        
+        if not os.path.exists(test_results_path):
+            return ''
+    
+    try:
+        with open(test_results_path, 'r', encoding='utf-8') as f:
+            return f.read().strip()
+    except Exception as e:
+        print(f"读取性能指标文件失败: {test_results_path}, 错误: {str(e)}")
+        return ''
 
 
 @model_bp.route('/api/models', methods=['GET'])
@@ -30,17 +60,17 @@ def get_model_work():
                         size_bytes = os.path.getsize(full_path)
                         size_mb = round(size_bytes / (1024 * 1024), 2)
                         
-                        # 生成假数据
-                        miou = round(random.uniform(0.65, 0.85), 3)
-                        sigma_1_25 = round(random.uniform(0.80, 0.95), 3)
+                        # 读取性能指标
+                        metrics = read_performance_metrics(root)
                         
-                        models.append({
+                        model_data = {
                             'name': model_id,
                             'path': full_path,
                             'size_mb': size_mb,
-                            'miou': miou,
-                            'sigma_1_25': sigma_1_25
-                        })
+                            'metrics': metrics
+                        }
+                        
+                        models.append(model_data)
         
         return jsonify({
             'status': 'success',

@@ -1,28 +1,21 @@
 <template>
   <div class="federation-page">
-    <div class="control-panel">
-      <el-row :gutter="20" class="control-row">
-        <el-col :span="18">
-          <el-button type="primary" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
-          <el-button type="danger" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
-            {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
-          </el-button>
-        </el-col>
-        <el-col :span="6" class="text-right">
-          <el-button type="success" :disabled="totalNodesCount < 2 || federationStatus.is_running" @click="startFederation">开始联邦学习</el-button>
-        </el-col>
-      </el-row>
-    </div>
-
     <div class="content-layout">
       <!-- 左侧节点信息 -->
       <el-card class="nodes-card">
         <div class="nodes-header">
           <h2>参与节点 ({{ totalParticipants }})</h2>
-          <el-button @click="loadParticipants" :loading="participantsLoading" size="small">
-            <el-icon><Refresh /></el-icon>
-            刷新节点列表
-          </el-button>
+          <div class="nodes-actions">
+            <el-button type="primary" size="small" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
+            <el-button type="danger" size="small" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
+              {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
+            </el-button>
+            <el-button type="success" size="small" :disabled="totalNodesCount < 2 || federationStatus.is_running" @click="startFederation">开始联邦学习</el-button>
+            <el-button @click="loadParticipants" :loading="participantsLoading" size="small">
+              <el-icon><Refresh /></el-icon>
+              
+            </el-button>
+          </div>
         </div>
         
         <el-empty v-if="participants.length === 0 && !participantsLoading" description="暂无参与节点" />
@@ -591,24 +584,6 @@ onUnmounted(() => {
   padding: 20px;
 }
 
-.control-panel {
-  margin-bottom: 20px;
-  padding: 20px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.control-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.text-right {
-  text-align: right;
-}
-
 .content-layout {
   display: flex;
   gap: 20px;
@@ -616,7 +591,7 @@ onUnmounted(() => {
 }
 
 .nodes-card {
-  flex: 1;
+  flex: 0.6;
   min-width: 0;
   max-height: calc(100vh - 200px);
   overflow-y: auto;
@@ -649,6 +624,12 @@ onUnmounted(() => {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+}
+
+.nodes-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .loading-container {

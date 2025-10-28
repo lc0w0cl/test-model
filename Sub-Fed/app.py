@@ -46,15 +46,11 @@ connected_clients = {}
 async def websocket_callback(message):
     """发送消息到所有连接的客户端"""
     try:
-        # 解析消息以确定类型
+        # 直接发送federation事件，消息已经是JSON字符串格式
         import json
-        try:
-            msg_data = json.loads(message)
-            msg_type = msg_data.get('type', 'training_output')
-            socketio.emit(msg_type, msg_data)
-        except json.JSONDecodeError:
-            # 如果不是JSON格式，使用默认的训练输出
-            socketio.emit('training_output', {'data': message})
+        msg_data = json.loads(message)
+        # 统一使用federation事件名
+        socketio.emit('federation', msg_data)
     except Exception as e:
         logger.error(f"WebSocket发送失败: {str(e)}")
 

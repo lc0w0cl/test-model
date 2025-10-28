@@ -23,8 +23,8 @@ let fitAddon = null
 const initTerminal = () => {
   if (!terminalContainer.value) return
 
-    // 创建终端实例
-  const terminal = new Terminal({
+  // 创建终端实例（不要用const重新声明，直接赋值给外部变量）
+  terminal = new Terminal({
     rendererType: "canvas", //渲染类型
     cursorBlink: true,
     fontSize: 16,
@@ -60,10 +60,9 @@ const initTerminal = () => {
     allowProposedApi: true
   })
 
-  // 创建适配插件
-  const fitAddon = new FitAddon()
+  // 创建适配插件（不要用const重新声明）
+  fitAddon = new FitAddon()
   terminal.loadAddon(fitAddon)
-
 
   // 挂载到 DOM
   terminal.open(terminalContainer.value)

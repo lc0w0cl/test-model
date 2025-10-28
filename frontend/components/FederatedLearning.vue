@@ -1,21 +1,22 @@
 <template>
   <div class="federation-page">
-    <el-card class="main-card">
-      <div class="control-panel">
-        <el-row :gutter="20" class="control-row">
-          <el-col :span="18">
-            <el-button type="primary" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
-            <el-button type="danger" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
-              {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
-            </el-button>
-          </el-col>
-          <el-col :span="6" class="text-right">
-            <el-button type="success" :disabled="totalNodesCount < 2 || federationStatus.is_running" @click="startFederation">开始联邦学习</el-button>
-          </el-col>
-        </el-row>
-      </div>
-      
-      <div class="nodes-container" v-show="!federationStatus.is_running">
+    <div class="control-panel">
+      <el-row :gutter="20" class="control-row">
+        <el-col :span="18">
+          <el-button type="primary" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
+          <el-button type="danger" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
+            {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
+          </el-button>
+        </el-col>
+        <el-col :span="6" class="text-right">
+          <el-button type="success" :disabled="totalNodesCount < 2 || federationStatus.is_running" @click="startFederation">开始联邦学习</el-button>
+        </el-col>
+      </el-row>
+    </div>
+
+    <div class="content-layout">
+      <!-- 左侧节点信息 -->
+      <el-card class="nodes-card">
         <div class="nodes-header">
           <h2>参与节点 ({{ totalParticipants }})</h2>
           <el-button @click="loadParticipants" :loading="participantsLoading" size="small">
@@ -30,116 +31,79 @@
           <el-skeleton :rows="3" animated />
         </div>
         
-        <el-row :gutter="20" v-else-if="participants.length > 0">
-          <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(participant, pIndex) in participants" :key="pIndex" class="participant-col">
-            <el-card class="participant-card">
-              <template #header>
-                <div class="participant-header">
-                  <h3>数据集: {{ participant.dataname }}</h3>
-                  <el-tag type="info">{{ participant.total_count }} 个任务</el-tag>
-                </div>
-              </template>
-              
-              <div class="tasks-container">
-                <div v-for="(task, tIndex) in participant.tasks" :key="tIndex" class="task-item">
-                  <el-card 
-                    class="task-card" 
-                    :class="{ 'selected-task': selectedTaskKey === `${pIndex}-${tIndex}` }"
-                    @click="selectTask(pIndex, tIndex)"
-                    shadow="hover"
-                  >
-                    <div class="task-info">
-                      <div class="task-name">
-                        <el-icon><Monitor /></el-icon>
-                        <span>{{ getTaskLabel(task.task) }}</span>
-                      </div>
-                      <el-tag size="small" type="success">{{ task.count }} 个节点</el-tag>
-                    </div>
-                    <div class="task-details">
-                      <el-descriptions :column="1" size="small">
-                        <el-descriptions-item label="任务类型">{{ getTaskLabel(task.task) }}</el-descriptions-item>
-                        <el-descriptions-item label="数据集">{{ participant.dataname }}</el-descriptions-item>
-                        <el-descriptions-item label="节点数量">{{ task.count }}</el-descriptions-item>
-                      </el-descriptions>
-                    </div>
-                  </el-card>
+        <div class="participants-grid" v-if="participants.length > 0">
+          <el-card class="participant-card" v-for="(participant, pIndex) in participants" :key="pIndex">
+            <template #header>
+              <div class="participant-header">
+                <h3>{{ participant.dataname }}</h3>
+                <el-tag type="info" size="small">{{ participant.total_count }} 个任务</el-tag>
+              </div>
+            </template>
+            
+            <div class="tasks-list">
+              <div
+                v-for="(task, tIndex) in participant.tasks"
+                :key="tIndex"
+                class="task-item"
+                :class="{ 'selected-task': selectedTaskKey === `${pIndex}-${tIndex}` }"
+                @click="selectTask(pIndex, tIndex)"
+              >
+                <div class="task-header">
+                  <div class="task-name">
+                    <el-icon><Monitor /></el-icon>
+                    <span>{{ getTaskLabel(task.task) }}</span>
+                  </div>
+                  <el-tag size="small" type="success">{{ task.count }}</el-tag>
                 </div>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
+            </div>
+          </el-card>
+        </div>
         
         <!-- 模拟节点部分 -->
         <div class="simulated-nodes-section" v-if="nodes.length > 0">
           <el-divider content-position="left">模拟节点</el-divider>
-          <el-row :gutter="20">
-            <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(node, index) in nodes" :key="`sim-${index}`" class="node-col">
-              <el-card 
-                class="node-card" 
-                :class="{ 'selected-node': selectedNodeIndex === index }"
-                @click="selectNode(index)"
-              >
-                <template #header>
-                  <div class="node-header">
-                    <h3>节点 {{ node.id }}</h3>
-                    <el-tag :type="nodeStatusType(node.status)">{{ nodeStatusText(node.status) }}</el-tag>
-                  </div>
-                </template>
-                
-                <el-descriptions :column="1">
-                  <el-descriptions-item label="数据集">
-                    {{ node.dataset }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="任务类型">
-                    {{ getTaskTypeLabel(node.taskType) }}
-                  </el-descriptions-item>
-                </el-descriptions>
-
-                <div class="node-actions">
-                  <el-button size="small" @click.stop="editNode(index)">编辑</el-button>
-                  <el-button size="small" type="danger" @click.stop="removeNodeAt(index)">删除</el-button>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
-        </div>
-      </div>
-
-      <div class="federation-results" v-if="showTrainingResults">
-        <h2>联邦学习训练</h2>
-        <el-card class="training-messages-card">
-          <div class="messages-header">
-            <h3>训练日志</h3>
-            <div class="header-buttons">
-              <el-button @click="clearTrainingMessages" size="small" type="info">
-                清空日志
-              </el-button>
-              <el-button @click="closeTrainingResults" size="small" type="warning" v-if="!federationStatus.is_running">
-                关闭日志
-              </el-button>
-            </div>
-          </div>
-          
-          <div class="training-messages-container" ref="trainingMessagesContainer">
-            <div v-if="trainingMessages.length === 0" class="no-messages">
-              暂无训练消息
-            </div>
-            <div 
-              v-for="(message, index) in trainingMessages" 
-              :key="index" 
-              class="training-message"
-              :class="getFederationMessageClass(message.type)"
+          <div class="nodes-grid">
+            <el-card
+              class="node-card"
+              :class="{ 'selected-node': selectedNodeIndex === index }"
+              @click="selectNode(index)"
+              v-for="(node, index) in nodes"
+              :key="`sim-${index}`"
             >
-              <div class="message-header">
-                <span class="message-type">{{ getMessageTypeLabel(message.type) }}</span>
-                <span class="message-timestamp">{{ formatTimestamp(message.timestamp) }}</span>
+              <template #header>
+                <div class="node-header">
+                  <h3>{{ node.id }}</h3>
+                  <el-tag :type="nodeStatusType(node.status)" size="small">{{ nodeStatusText(node.status) }}</el-tag>
+                </div>
+              </template>
+              
+              <div class="node-info">
+                <div class="info-item">
+                  <span class="label">数据集:</span>
+                  <span class="value">{{ node.dataset }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">任务:</span>
+                  <span class="value">{{ getTaskTypeLabel(node.taskType) }}</span>
+                </div>
               </div>
-              <div class="message-content">{{ message.content }}</div>
-            </div>
+
+              <div class="node-actions">
+                <el-button size="small" @click.stop="editNode(index)">编辑</el-button>
+                <el-button size="small" type="danger" @click.stop="removeNodeAt(index)">删除</el-button>
+              </div>
+            </el-card>
           </div>
-        </el-card>
-      </div>
-    </el-card>
+        </div>
+      </el-card>
+
+      <!-- 右侧训练日志 -->
+      <el-card class="terminal-card">
+
+        <Terminal ref="terminalRef" />
+      </el-card>
+    </div>
     
     <!-- 节点编辑对话框 -->
     <el-dialog
@@ -180,6 +144,7 @@ import { ElMessage } from 'element-plus'
 import { useWebSocket, WebSocketConfigs } from '~/composables/useWebSocket'
 import { useFederatedLearningApi } from '~/composables/useModelsApi'
 import { useRoute } from 'vue-router'
+import Terminal from './Terminal.vue'
 
 // 定义 props
 const props = defineProps({
@@ -237,10 +202,8 @@ const federationStatus = ref({
 })
 const statusCheckInterval = ref(null)
 
-// 训练消息
-const trainingMessages = ref([])
-const trainingMessagesContainer = ref(null)
-const showTrainingResults = ref(false)
+// 训练终端
+const terminalRef = ref(null)
 
 // 查询联邦学习状态
 const checkFederationStatus = async () => {
@@ -457,8 +420,9 @@ const startFederation = async () => {
     ElMessage.warning('至少需要2个节点才能开始联邦学习')
     return
   }
-  trainingMessages.value = []
-  showTrainingResults.value = true
+  if (terminalRef.value) {
+    terminalRef.value.clear()
+  }
   setupTrainingWebSocketListener()
   try {
     // 根据 source 决定是否传入 type 参数
@@ -486,28 +450,39 @@ const {
   events: {
     onConnect: () => {
       console.log('联邦学习WebSocket连接成功')
-      addTrainingMessage('success', '联邦学习WebSocket连接成功', new Date().toISOString())
+      if (terminalRef.value) {
+        terminalRef.value.writeln('联邦学习WebSocket连接成功')
+      }
     },
     onDisconnect: () => {
       console.log('联邦学习WebSocket连接断开')
-      addTrainingMessage('warning', '联邦学习WebSocket连接断开', new Date().toISOString())
+      if (terminalRef.value) {
+        terminalRef.value.writeln('警告: 联邦学习WebSocket连接断开')
+      }
     },
     onError: (error) => {
       console.error('联邦学习WebSocket错误:', error)
-      addTrainingMessage('error', `WebSocket连接错误: ${error}`, new Date().toISOString())
+      if (terminalRef.value) {
+        terminalRef.value.writeln(`错误: WebSocket连接错误: ${error}`)
+      }
     },
     customEvents: {
-      'output': (data) => {
-        console.log('收到 output 事件:', data)
+      'federation': (data) => {
+        console.log('收到 federation 事件:', data)
         try {
-          // 后台直接发送的是对象，不需要再解析
-          const messageType = data.type || 'info'
-          const messageContent = data.content || ''
-          const messageTimestamp = data.timestamp || new Date().toISOString()
-          addTrainingMessage(messageType, messageContent, messageTimestamp)
+          // 处理联邦学习消息
+          if (data && data.content) {
+            if (terminalRef.value) {
+              terminalRef.value.writeln(data.content)
+            }
+          } else {
+            console.warn('收到无效的消息格式:', data)
+          }
         } catch (error) {
           console.error('处理训练消息失败:', error)
-          addTrainingMessage('error', `消息处理失败: ${JSON.stringify(data)}`, new Date().toISOString())
+          if (terminalRef.value) {
+            terminalRef.value.writeln(`错误: 消息处理失败: ${JSON.stringify(data)}`)
+          }
         }
       }
     }
@@ -525,113 +500,20 @@ const setupTrainingWebSocketListener = async () => {
     console.log(`联邦学习WebSocket训练消息监听已设置 (来源: ${props.source})`)
   } catch (error) {
     console.error('设置联邦学习WebSocket失败:', error)
-    addTrainingMessage('error', `WebSocket设置失败: ${error.message}`, new Date().toISOString())
+    if (terminalRef.value) {
+      terminalRef.value.writeln(`错误: WebSocket设置失败: ${error.message}`)
+    }
   }
 }
 
-// 添加训练消息
-const addTrainingMessage = (type, content, timestamp) => {
-  const message = {
-    type: type || 'info',
-    content: content || '',
-    timestamp: timestamp || new Date().toISOString()
-  }
-  const isProgressMessage = content && content.includes('%') && (
-    content.includes('s/it') ||
-    content.includes('it/s') ||
-    content.includes('?it/s') ||
-    content.includes('█') || 
-    /\d+\/\d+/.test(content)
-  )
-  
-  if (isProgressMessage) {
-    let trainingKey = null
-    const trainingMatch = content.match(/CR\s+(\d+)\s+Local\s+Epoch\s+(\d+)\s+Net\s+(\d+)\s+Task:\s+(\w+)/)
-    if (trainingMatch) {
-      const [, cr, epoch, net, taskName] = trainingMatch
-      trainingKey = `CR${cr}_Epoch${epoch}_Net${net}_Task${taskName}`
-    }
-    const evaluatingMatch = content.match(/Evaluating\s+Net\s+(\d+)\s+Task:\s+(\w+)/)
-    if (evaluatingMatch) {
-      const [, net, taskName] = evaluatingMatch
-      trainingKey = `Evaluating_Net${net}_Task${taskName}`
-    }
-    
-    if (trainingKey) {
-      const lastProgressIndex = trainingMessages.value.findLastIndex(msg => {
-        let msgTrainingKey = null
-        const msgTrainingMatch = msg.content.match(/CR\s+(\d+)\s+Local\s+Epoch\s+(\d+)\s+Net\s+(\d+)\s+Task:\s+(\w+)/)
-        if (msgTrainingMatch) {
-          const [, msgCr, msgEpoch, msgNet, msgTaskName] = msgTrainingMatch
-          msgTrainingKey = `CR${msgCr}_Epoch${msgEpoch}_Net${msgNet}_Task${msgTaskName}`
-        }
-        const msgEvaluatingMatch = msg.content.match(/Evaluating\s+Net\s+(\d+)\s+Task:\s+(\w+)/)
-        if (msgEvaluatingMatch) {
-          const [, msgNet, msgTaskName] = msgEvaluatingMatch
-          msgTrainingKey = `Evaluating_Net${msgNet}_Task${msgTaskName}`
-        }
-        return msgTrainingKey === trainingKey && msg.content.includes('%') && (msg.content.includes('█') || /\d+\/\d+/.test(msg.content) || msg.content.includes('it/s'))
-      })
-      
-      if (lastProgressIndex !== -1) {
-        trainingMessages.value[lastProgressIndex] = message
-      } else {
-        trainingMessages.value.push(message)
-      }
-    } else {
-      trainingMessages.value.push(message)
-    }
-  } else {
-    trainingMessages.value.push(message)
-  }
-  
-  nextTick(() => {
-    if (trainingMessagesContainer.value) {
-      trainingMessagesContainer.value.scrollTop = trainingMessagesContainer.value.scrollHeight
-    }
-  })
-}
 
-// 清空训练消息
+// 清空训练日志
 const clearTrainingMessages = () => {
-  trainingMessages.value = []
-}
-
-// 关闭训练结果窗口
-const closeTrainingResults = () => {
-  showTrainingResults.value = false
-  trainingMessages.value = []
-}
-
-// 获取消息类型标签
-const getMessageTypeLabel = (type) => {
-  const typeMap = {
-    'info': '信息',
-    'success': '成功',
-    'warning': '警告',
-    'error': '错误'
-  }
-  return typeMap[type] || type
-}
-
-// 获取消息样式类
-const getFederationMessageClass = (type) => {
-  return `message-${type}`
-}
-
-const formatTimestamp = (timestamp) => {
-  try {
-    const date = new Date(timestamp)
-    return date.toLocaleTimeString('zh-CN', { 
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    })
-  } catch (error) {
-    return timestamp
+  if (terminalRef.value) {
+    terminalRef.value.clear()
   }
 }
+
 
 // 获取任务类型标签
 const getTaskTypeLabel = (taskType) => {
@@ -709,14 +591,12 @@ onUnmounted(() => {
   padding: 20px;
 }
 
-.main-card {
-  min-height: 600px;
-}
-
 .control-panel {
   margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #ebeef5;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .control-row {
@@ -729,8 +609,31 @@ onUnmounted(() => {
   text-align: right;
 }
 
+.content-layout {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.nodes-card {
+  flex: 1;
+  min-width: 0;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.terminal-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.terminal-card :deep(.el-card__body) {
+  padding: 0;
+  height: calc(100vh - 280px);
+}
+
 .nodes-container {
-  margin-bottom: 20px;
+  padding: 0;
 }
 
 .nodes-header {
@@ -752,12 +655,13 @@ onUnmounted(() => {
   padding: 20px;
 }
 
-.participant-col {
-  margin-bottom: 16px;
+.participants-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .participant-card {
-  height: 100%;
   transition: all 0.3s;
 }
 
@@ -772,80 +676,75 @@ onUnmounted(() => {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
+  color: #303133;
 }
 
-.tasks-container {
+.tasks-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .task-item {
-  margin-bottom: 0;
-}
-
-.task-card {
+  padding: 12px;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.3s;
-  border: 2px solid transparent;
+  background-color: #fff;
 }
 
-.task-card:hover {
+.task-item:hover {
   border-color: #409eff;
-  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
 }
 
-.task-card.selected-task {
+.task-item.selected-task {
   border-color: #409eff;
   background-color: #f0f7ff;
-  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.25);
 }
 
-.task-info {
+.task-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #ebeef5;
 }
 
 .task-name {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
-}
-
-.task-details {
-  margin-top: 0;
+  color: #303133;
 }
 
 .simulated-nodes-section {
   margin-top: 30px;
 }
 
-.node-col {
-  margin-bottom: 16px;
+.nodes-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .node-card {
   cursor: pointer;
   transition: all 0.3s;
-  border: 2px solid transparent;
-  height: 100%;
+  border: 1px solid #e4e7ed;
 }
 
 .node-card:hover {
   border-color: #409eff;
-  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
 }
 
 .node-card.selected-node {
   border-color: #409eff;
   background-color: #f0f7ff;
-  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.25);
 }
 
 .node-header {
@@ -859,157 +758,50 @@ onUnmounted(() => {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
+  color: #303133;
+}
+
+.node-info {
+  margin-bottom: 12px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.info-item .label {
+  color: #909399;
+  font-weight: 500;
+}
+
+.info-item .value {
+  color: #303133;
 }
 
 .node-actions {
   display: flex;
   gap: 8px;
-  margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #ebeef5;
 }
 
-.federation-results {
-  margin-top: 30px;
-  padding: 20px 0;
-  border-top: 2px solid #ebeef5;
+/* 响应式设计 */
+@media (max-width: 1024px) {
+  .content-layout {
+    flex-direction: column;
+  }
+
+  .nodes-card,
+  .terminal-card {
+    width: 100%;
+    max-height: none;
+  }
 }
 
-.federation-results h2 {
-  margin-top: 0;
-  margin-bottom: 20px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.training-messages-card {
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-}
-
-.messages-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.messages-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.header-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.training-messages-container {
-  min-height: 300px;
-  max-height: 500px;
-  overflow-y: auto;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  padding: 12px;
-  background-color: #fafafa;
-}
-
-.no-messages {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 300px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.training-message {
-  padding: 12px;
-  margin-bottom: 12px;
-  border-radius: 4px;
-  border-left: 4px solid #909399;
-  background-color: #fff;
-  font-size: 13px;
-}
-
-.message-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.message-type {
-  font-weight: 600;
-  font-size: 12px;
-}
-
-.message-timestamp {
-  color: #909399;
-  font-size: 12px;
-}
-
-.message-content {
-  color: #333;
-  word-break: break-word;
-  white-space: pre-wrap;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  line-height: 1.5;
-}
-
-/* 消息类型样式 */
-.training-message.message-info {
-  border-left-color: #409eff;
-  background-color: #f0f7ff;
-}
-
-.training-message.message-info .message-type {
-  color: #409eff;
-}
-
-.training-message.message-success {
-  border-left-color: #67c23a;
-  background-color: #f0f9ff;
-}
-
-.training-message.message-success .message-type {
-  color: #67c23a;
-}
-
-.training-message.message-warning {
-  border-left-color: #e6a23c;
-  background-color: #fdf6ec;
-}
-
-.training-message.message-warning .message-type {
-  color: #e6a23c;
-}
-
-.training-message.message-error {
-  border-left-color: #f56c6c;
-  background-color: #fef0f0;
-}
-
-.training-message.message-error .message-type {
-  color: #f56c6c;
-}
-
-/* 进度消息样式 */
-.training-message.message-progress {
-  border-left-color: #409eff;
-  background-color: #f0f7ff;
-}
-
-.training-message.message-progress .message-type {
-  color: #409eff;
-}
-
-.training-message.message-output {
-  border-left-color: #909399;
-  background-color: #f5f7fa;
-}
 
 .dialog-footer {
   display: flex;

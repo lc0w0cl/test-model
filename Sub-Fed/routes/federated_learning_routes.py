@@ -102,6 +102,7 @@ def start_federated_learning():
             exp_name = 'workflow'
         else:
             config_path = 'configs/federated.yml'
+            exp_name = data.get('exp_name', 'federated')
         
         
         results_dir = data.get('results_dir', config.MODEL_SAVE_PATH)

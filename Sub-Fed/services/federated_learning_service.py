@@ -29,8 +29,9 @@ class FederatedLearningService:
         self.websocket_callback = callback
     
     async def send_websocket_message(self, message_type: str, content: str):
-        """通过WebSocket发送消息到前端"""
+        """通过WebSocket发送消息到前端 - 简化格式"""
         if self.websocket_callback:
+            # 直接发送简化的消息格式
             message = {
                 'type': message_type,
                 'content': content,
@@ -42,15 +43,16 @@ class FederatedLearningService:
                 self.logger.error(f"WebSocket发送失败: {str(e)}")
     
     def send_websocket_message_sync(self, message_type: str, content: str):
-        """同步方式发送WebSocket消息"""
+        """同步方式发送WebSocket消息 - 简化格式"""
         if self.websocket_callback:
+            # 直接发送简化的消息格式（只保留必要字段）
             message = {
                 'type': message_type,
                 'content': content,
                 'timestamp': datetime.now().isoformat()
             }
             try:
-                # 简化的同步调用，避免重复发送
+                # 简化的同步调用
                 import asyncio
                 import threading
                 
@@ -64,7 +66,7 @@ class FederatedLearningService:
                     except Exception as e:
                         self.logger.error(f"WebSocket发送失败: {str(e)}")
                 
-                # 直接在新线程中运行，避免线程池的复杂性
+                # 直接在新线程中运行
                 thread = threading.Thread(target=run_callback, daemon=True)
                 thread.start()
                     

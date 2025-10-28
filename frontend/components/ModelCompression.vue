@@ -160,42 +160,19 @@
       </el-card>
     </div>
     <div class="compression-log">
-      <!-- 压缩消息显示 -->
-      <div class="compression-messages">
-        <el-card>
-          <template #header>
-            <div class="message-header">
-              <h2>压缩进度消息</h2>
-              <el-button size="small" @click="clearMessages">清空消息</el-button>
-            </div>
-          </template>
-          <div class="messages-container" ref="messagesContainer">
-            <div 
-              v-for="(message, index) in compressionMessages" 
-              :key="index" 
-              class="message-item"
-              :class="getMessageClass(message.level)"
-            >
-              <span class="message-timestamp">[{{ formatTimestamp(message.timestamp) }}]</span>
-              <span class="message-content">{{ message.message }}</span>
-            </div>
-            <div v-if="compressionMessages.length === 0" class="no-messages">
-              等待压缩消息...
-            </div>
-          </div>
-        </el-card>
-      </div>
-      
+      <!-- 终端显示压缩日志 -->
+      <Terminal ref="terminalRef" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { Folder, Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useWorkflowCompressionApi } from '~/composables/useWorkflowCompressionApi'
 import { useWebSocket, WebSocketConfigs } from '~/composables/useWebSocket'
+import Terminal from './Terminal.vue'
 
 // Props and Emits
 const props = defineProps({
@@ -250,9 +227,8 @@ const compressionStatus = reactive({
   statusText: ''
 })
 
-// 压缩消息
-const compressionMessages = ref([])
-const messagesContainer = ref(null)
+// 终端引用
+const terminalRef = ref(null)
 
 
 // 计算属性
@@ -358,39 +334,10 @@ const generateCompressedModelName = (originalName, algorithm, rate) => {
   return `${originalName}-${shortAlg}${ratePercent}`
 }
 
-const addCompressionMessage = (message) => {
-  compressionMessages.value.push(message)
-  nextTick(() => {
-    if (messagesContainer.value) {
-      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-    }
-  })
-}
-
-const clearMessages = () => {
-  compressionMessages.value = []
-}
-
-const formatTimestamp = (timestamp) => {
-  try {
-    const date = new Date(timestamp)
-    return date.toLocaleTimeString('zh-CN', { 
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    })
-  } catch (error) {
-    return timestamp
-  }
-}
-
-const getMessageClass = (level) => {
-  switch (level) {
-    case 'error': return 'message-error'
-    case 'warning': return 'message-warning'
-    case 'success': return 'message-success'
-    default: return 'message-info'
+// 直接写入终端
+const writeToTerminal = (message) => {
+  if (terminalRef.value) {
+    terminalRef.value.writeln(message)
   }
 }
 
@@ -414,14 +361,11 @@ const setupWebSocketListener = () => {
       workflowWebSocket.on('workflow_compress', (data) => {
         console.log('收到 workflow_compress 消息:', data)
         if (compressionStatus.inProgress) {
-          addCompressionMessage({
-            level: 'info',
-            message: data.data || data.message || JSON.stringify(data),
-            timestamp: new Date().toISOString()
-          })
+          // 直接写入终端，不做任何处理
+          const message = data.data || data.message || JSON.stringify(data)
+          writeToTerminal(message)
           
           // 检查是否完成
-          const message = data.data || data.message || ''
           if (message.includes('完成') || message.includes('completed')) {
             setTimeout(() => {
               completeCompression()
@@ -431,11 +375,7 @@ const setupWebSocketListener = () => {
       })
     }).catch(err => {
       console.error('工作流 WebSocket 连接失败:', err)
-      addCompressionMessage({
-        level: 'error',
-        message: '无法连接到服务器，请检查网络',
-        timestamp: new Date().toISOString()
-      })
+      writeToTerminal('错误: 无法连接到服务器，请检查网络')
     })
     return
   }
@@ -449,12 +389,9 @@ const setupWebSocketListener = () => {
       const socket = window.$websocket.socket.value
       websocketListener = (data) => {
         if (data.type === 'system' && compressionStatus.inProgress) {
-          addCompressionMessage({
-            level: data.level || 'info',
-            message: data.message,
-            timestamp: data.timestamp || new Date().toISOString()
-          })
-          if (data.message.includes('压缩完成') || data.message.includes('完成')) {
+          // 直接写入终端，不做任何处理
+          writeToTerminal(data.message || JSON.stringify(data))
+          if (data.message && (data.message.includes('压缩完成') || data.message.includes('完成'))) {
             setTimeout(() => {
               completeCompression()
             }, 1000)
@@ -465,11 +402,7 @@ const setupWebSocketListener = () => {
       socket.on('disconnect', () => {
         console.warn('WebSocket连接断开')
         if (compressionStatus.inProgress) {
-          addCompressionMessage({
-            level: 'warning',
-            message: '与服务器连接断开，正在尝试重连...',
-            timestamp: new Date().toISOString()
-          })
+          writeToTerminal('警告: 与服务器连接断开，正在尝试重连...')
           attemptReconnect()
         }
       })
@@ -477,11 +410,7 @@ const setupWebSocketListener = () => {
         console.log('WebSocket重连成功')
         reconnectAttempts = 0
         if (compressionStatus.inProgress) {
-          addCompressionMessage({
-            level: 'success',
-            message: '与服务器连接已恢复',
-            timestamp: new Date().toISOString()
-          })
+          writeToTerminal('成功: 与服务器连接已恢复')
         }
       })
       console.log('WebSocket监听器已设置')
@@ -520,11 +449,7 @@ const attemptReconnect = () => {
   if (reconnectAttempts >= maxReconnectAttempts) {
     console.error('WebSocket重连失败，已达到最大重试次数')
     if (compressionStatus.inProgress) {
-      addCompressionMessage({
-        level: 'error',
-        message: '无法连接到服务器，请检查网络连接或刷新页面',
-        timestamp: new Date().toISOString()
-      })
+      writeToTerminal('错误: 无法连接到服务器，请检查网络连接或刷新页面')
     }
     return
   }
@@ -587,7 +512,9 @@ const startCompression = async () => {
     reconnectAttempts = 0
     compressionStatus.inProgress = true
     compressionStatus.completed = false
-    clearMessages()
+    if (terminalRef.value) {
+      terminalRef.value.clear()
+    }
 
     // workflow 和 standalone 都建立 WebSocket 连接
     setupWebSocketListener()
@@ -626,21 +553,13 @@ const startCompression = async () => {
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
-    addCompressionMessage({
-      level: 'info',
-      message: '压缩任务已提交，等待后端处理...',
-      timestamp: new Date().toISOString()
-    })
+    writeToTerminal('压缩任务已提交，等待后端处理...')
   } catch (error) {
     console.error('压缩失败:', error)
     ElMessage.error(`压缩失败: ${error.message}`)
     compressionStatus.inProgress = false
     cleanupWebSocketListener()
-    addCompressionMessage({
-      level: 'error',
-      message: `压缩启动失败: ${error.message}`,
-      timestamp: new Date().toISOString()
-    })
+    writeToTerminal(`错误: 压缩启动失败: ${error.message}`)
   }
 }
 
@@ -660,7 +579,9 @@ const startNewCompression = () => {
   compressionStatus.inProgress = false
   compressionStatus.completed = false
   compressionStatus.progress = 0
-  clearMessages()
+  if (terminalRef.value) {
+    terminalRef.value.clear()
+  }
   ElMessage.success('已重置，可以开始新的压缩任务')
 }
 
@@ -744,88 +665,6 @@ onUnmounted(() => {
   border: 1px solid #e9ecef;
 }
 
-.message-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.message-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.messages-container {
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 10px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  border: 1px solid #e9ecef;
-}
-
-.message-item {
-  margin-bottom: 8px;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-family: 'Courier New', monospace;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.message-info {
-  background-color: #e3f2fd;
-  border-left: 4px solid #2196f3;
-  color: #1976d2;
-}
-
-.message-success {
-  background-color: #e8f5e8;
-  border-left: 4px solid #4caf50;
-  color: #2e7d32;
-}
-
-.message-warning {
-  background-color: #fff3e0;
-  border-left: 4px solid #ff9800;
-  color: #f57c00;
-}
-
-.message-error {
-  background-color: #ffebee;
-  border-left: 4px solid #f44336;
-  color: #c62828;
-}
-
-.message-timestamp {
-  font-weight: bold;
-  margin-right: 8px;
-  opacity: 0.8;
-}
-
-.message-content {
-  word-break: break-word;
-}
-
-.no-messages {
-  text-align: center;
-  color: #909399;
-  font-style: italic;
-  padding: 20px;
-}
-
-.compression-result {
-  margin-top: 20px;
-}
-
-.result-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 20px;
-}
 
 /* 响应式设计 */
 @media (max-width: 1024px) {

@@ -49,7 +49,8 @@ const serverStatus = reactive({
 const loadModels = async () => {
   try {
     modelsLoading.value = true
-    const response = await modelsApi.getModels()
+    // 传入 source=single_compress 参数获取单个压缩模型
+    const response = await modelsApi.getModels({ source: 'single_compress' })
     if (response && Array.isArray(response)) {
       // API 已经返回正确的格式，直接使用
       allModels.value = response;

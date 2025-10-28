@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 import os
 import ast
 
@@ -41,36 +41,69 @@ def get_model_work():
     """
     查询模型列表接口。
     返回模型对象数组，包含名称、路径、大小和性能指标
+    支持 source 参数来指定数据来源
     """
+    # 获取来源参数
+    source = request.args.get('source', 'default')
+    
     models = []
-    model_dir = '/home/bd/data/LJK/save_model/'
-
+    
     try:
-        if os.path.isdir(model_dir):
-            for root, dirs, files in os.walk(model_dir):
-                for file in files:
-                    if file.endswith('.pth'):
-                        full_path = os.path.join(root, file)
-                        
-                        # 构建相对于 model_dir 的相对路径作为模型名称
-                        relative_path = os.path.relpath(full_path, model_dir)
-                        model_id = relative_path
-                        
-                        # 获取文件大小
-                        size_bytes = os.path.getsize(full_path)
-                        size_mb = round(size_bytes / (1024 * 1024), 2)
-                        
-                        # 读取性能指标
-                        metrics = read_performance_metrics(root)
-                        
-                        model_data = {
-                            'name': model_id,
-                            'path': full_path,
-                            'size_mb': size_mb,
-                            'metrics': metrics
-                        }
-                        
-                        models.append(model_data)
+        # 如果来源是 single_compress，直接返回指定模型
+        if source == 'single_compress':
+            single_compress_model_path = '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth'
+            
+            if os.path.exists(single_compress_model_path):
+                # 获取文件大小
+                size_bytes = os.path.getsize(single_compress_model_path)
+                size_mb = round(size_bytes / (1024 * 1024), 2)
+                
+                # 获取模型所在目录
+                model_dir = os.path.dirname(single_compress_model_path)
+                metrics = read_performance_metrics(model_dir)
+                
+                model_data = {
+                    'name': 'best_taskonomy_base.pth',
+                    'path': single_compress_model_path,
+                    'size_mb': size_mb,
+                    'metrics': metrics
+                }
+                
+                models.append(model_data)
+            else:
+                return jsonify({
+                    'status': 'error',
+                    'message': f'single_compress 模型文件不存在: {single_compress_model_path}'
+                }), 404
+        else:
+            # 默认行为：扫描 save_model 目录
+            model_dir = '/home/bd/data/LJK/save_model/'
+            
+            if os.path.isdir(model_dir):
+                for root, dirs, files in os.walk(model_dir):
+                    for file in files:
+                        if file.endswith('.pth'):
+                            full_path = os.path.join(root, file)
+                            
+                            # 构建相对于 model_dir 的相对路径作为模型名称
+                            relative_path = os.path.relpath(full_path, model_dir)
+                            model_id = relative_path
+                            
+                            # 获取文件大小
+                            size_bytes = os.path.getsize(full_path)
+                            size_mb = round(size_bytes / (1024 * 1024), 2)
+                            
+                            # 读取性能指标
+                            metrics = read_performance_metrics(root)
+                            
+                            model_data = {
+                                'name': model_id,
+                                'path': full_path,
+                                'size_mb': size_mb,
+                                'metrics': metrics
+                            }
+                            
+                            models.append(model_data)
         
         return jsonify({
             'status': 'success',

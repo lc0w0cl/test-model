@@ -92,6 +92,7 @@ interface ModelsQueryParams {
   type?: string
   dataset?: string
   framework?: string
+  source?: string
 }
 
 // API配置函数（保持向后兼容性）

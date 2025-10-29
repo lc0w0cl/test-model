@@ -8,7 +8,7 @@
       </el-button>
     </div>
 
-    <el-tabs type="border-card" @tab-change="handleTabChange">
+    <el-tabs v-model="activeTab" type="border-card" @tab-change="handleTabChange">
       <el-tab-pane label="模型推理" name="inference">
         <div class="unified-inference">
           <el-row :gutter="20">
@@ -194,6 +194,9 @@ definePageMeta({
 // API composables
 const modelsApi = useModelsApi()
 const inferenceApi = useInferenceApi()
+
+// 页面状态
+const activeTab = ref('inference')
 
 // 模型相关
 const allModels = ref([])

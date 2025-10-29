@@ -54,6 +54,9 @@ const EXTERNAL_ENDPOINTS = {
     STATUS: (taskId: string) => `${API_CONFIG.FEDERATION_API_BASE_URL}/api/workflow/compression/status/${taskId}`,
     RESULT: (taskId: string) => `${API_CONFIG.FEDERATION_API_BASE_URL}/api/workflow/compression/result/${taskId}`,
     SERVER_STATUS: `${API_CONFIG.FEDERATION_API_BASE_URL}/api/workflow/compression/server-status`
+  },
+  PERFORMANCE: {
+    EVALUATE: `${API_CONFIG.FEDERATION_API_BASE_URL}/api/performance/evaluate`,
   }
 }
 
@@ -242,6 +245,17 @@ export const useModelsApi = () => {
     return result.data
   }
 
+  const startEvaluation = async (model_path: string, dataset: string) => {
+    const response = await $fetch<ApiResponse<any>>(EXTERNAL_ENDPOINTS.PERFORMANCE.EVALUATE, {
+      method: 'POST',
+      body: {
+        model_path,
+        dataset,
+      }
+    })
+    return response
+  }
+
   return {
     getModels,
     getModel,
@@ -253,7 +267,8 @@ export const useModelsApi = () => {
     evaluateModel,
     estimateCompression,
     startCompression,
-    completeCompression
+    completeCompression,
+    startEvaluation,
   }
 }
 

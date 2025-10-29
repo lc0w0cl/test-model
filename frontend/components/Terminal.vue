@@ -71,7 +71,7 @@ const initTerminal = () => {
   fitAddon.fit()
 
   // 欢迎信息
-  terminal.writeln('等待压缩任务启动...')
+  terminal.writeln('暂无任务中...')
   terminal.writeln('')
 }
 

@@ -107,95 +107,73 @@
 
       <el-tab-pane label="性能评估">
         <div class="performance-evaluation">
-          <h2>模型性能评估</h2>
-          <el-form label-width="120px">
-            <el-form-item label="选择模型">
-              <client-only>
-                <el-select
-                  v-model="selectedEvalModel"
-                  placeholder="请选择评估模型"
-                  style="width: 100%"
-                  :loading="modelsLoading"
-                >
-                  <el-option
-                    v-for="model in allModels"
-                    :key="model.path"
-                    :label="model.name"
-                    :value="model.path"
-                  />
-                </el-select>
-              </client-only>
-            </el-form-item>
-            
-            <el-form-item label="选择数据集">
-              <el-select
-                v-model="selectedDataset"
-                placeholder="请选择评估数据集"
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="dataset in datasets"
-                  :key="dataset.id"
-                  :label="dataset.name"
-                  :value="dataset.id"
-                >
-                  <div class="dataset-option">
-                    <span>{{ dataset.name }}</span>
-                    <el-tag type="info" size="small" style="margin-left: 8px">
-                      {{ dataset.samples }} 样本
-                    </el-tag>
-                  </div>
-                </el-option>
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item>
-              <el-button
-                type="primary"
-                @click="startEvaluation"
-                :loading="evaluating"
-                :disabled="!selectedEvalModel || !selectedDataset"
-              >
-                {{ evaluating ? '评估中...' : '开始评估' }}
-              </el-button>
-            </el-form-item>
-          </el-form>
-          
-          <div v-if="evaluationResult" class="evaluation-result">
-            <h3>评估结果</h3>
-            <el-card>
-              <template #header>
-                <div class="result-header">
-                  <span>性能评估报告</span>
-                  <el-tag type="info" size="small">
-                    模型: {{ getSelectedModelName(selectedEvalModel, allModels) }}
-                  </el-tag>
-                  <el-tag type="info" size="small">
-                    数据集: {{ getSelectedDatasetName(selectedDataset) }}
-                  </el-tag>
-                </div>
-              </template>
-              
-              <div class="metrics-grid">
-                <div class="metric-item">
-                  <div class="metric-label">准确率</div>
-                  <div class="metric-value">{{ evaluationResult.accuracy }}%</div>
-                </div>
-                <div class="metric-item">
-                  <div class="metric-label">精确率</div>
-                  <div class="metric-value">{{ evaluationResult.precision }}%</div>
-                </div>
-                <div class="metric-item">
-                  <div class="metric-label">召回率</div>
-                  <div class="metric-value">{{ evaluationResult.recall }}%</div>
-                </div>
-                <div class="metric-item">
-                  <div class="metric-label">F1分数</div>
-                  <div class="metric-value">{{ evaluationResult.f1Score }}</div>
-                </div>
-              </div>
-            </el-card>
-          </div>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <h2>模型性能评估</h2>
+              <el-form label-width="120px" label-position="top">
+                <el-form-item label="选择模型">
+                  <client-only>
+                    <el-select
+                      v-model="selectedEvalModel"
+                      placeholder="请选择评估模型"
+                      style="width: 100%"
+                      :loading="modelsLoading"
+                    >
+                      <el-option
+                        v-for="model in allModels"
+                        :key="model.path"
+                        :label="model.name"
+                        :value="model.path"
+                      />
+                    </el-select>
+                  </client-only>
+                </el-form-item>
+                
+                <el-form-item label="选择数据集">
+                  <el-select
+                    v-model="selectedDataset"
+                    placeholder="请选择评估数据集"
+                    style="width: 100%"
+                  >
+                    <el-option
+                      v-for="dataset in datasets"
+                      :key="dataset.id"
+                      :label="dataset.name"
+                      :value="dataset.id"
+                    >
+                      <div class="dataset-option">
+                        <span>{{ dataset.name }}</span>
+                        <el-tag type="info" size="small" style="margin-left: 8px">
+                          {{ dataset.samples }} 样本
+                        </el-tag>
+                      </div>
+                    </el-option>
+                  </el-select>
+                </el-form-item>
+                
+                <el-form-item>
+                  <el-button
+                    type="primary"
+                    @click="startEvaluation"
+                    :loading="evaluating"
+                    :disabled="!selectedEvalModel || !selectedDataset || evaluating"
+                  >
+                    {{ evaluating ? '评估中...' : '开始评估' }}
+                  </el-button>
+                  <el-button
+                    v-if="evaluating"
+                    type="danger"
+                    @click="stopEvaluation"
+                  >
+                    停止评估
+                  </el-button>
+                </el-form-item>
+              </el-form>
+            </el-col>
+            <el-col :span="16">
+              <Terminal ref="evaluationTerminal" />
+            </el-col>
+          </el-row>
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -206,6 +184,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { Plus, Refresh, Picture } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import Terminal from '~/components/Terminal.vue'
+import { useWebSocket, WebSocketConfigs } from '~/composables/useWebSocket.js'
 
 definePageMeta({
   layout: 'default'
@@ -234,10 +214,18 @@ const selectedDataset = ref(null)
 const evaluating = ref(false)
 const evaluationResult = ref(null)
 const datasets = ref([
-  { id: 'mnist', name: 'MNIST手写数字', samples: 10000 },
-  { id: 'cifar10', name: 'CIFAR-10', samples: 10000 },
-  { id: 'imagenet', name: 'ImageNet-1K', samples: 1281167 },
+  { id: 'test', name: '默认测试集', samples: 1000 },
+  { id: 'nyud', name: 'NYUDv2', samples: 654 },
+  { id: 'pascal', name: 'PASCAL-Context', samples: 5105 },
 ])
+const evaluationTerminal = ref(null)
+
+// WebSocket for evaluation
+const { connect: connectEvalWs, on: onEval, disconnect: disconnectEvalWs } = useWebSocket({
+  ...WebSocketConfigs.federation,
+  autoConnect: false,
+  showMessages: false,
+});
 
 // 计算属性
 const isStartButtonDisabled = computed(() => {
@@ -338,23 +326,37 @@ const startEvaluation = async () => {
     return
   }
 
+  evaluating.value = true
+  evaluationTerminal.value?.clear()
+  evaluationTerminal.value?.writeln('正在连接评估服务...')
+
   try {
-    evaluating.value = true
-    evaluationResult.value = null
-    await new Promise(resolve => setTimeout(resolve, 1500)) // 模拟网络延迟
-    evaluationResult.value = {
-      accuracy: (Math.random() * 10 + 88).toFixed(2),
-      precision: (Math.random() * 10 + 85).toFixed(2),
-      recall: (Math.random() * 10 + 86).toFixed(2),
-      f1Score: (Math.random() * 0.1 + 0.88).toFixed(3),
-    }
-    ElMessage.success('性能评估完成')
+    await connectEvalWs();
+    onEval('evaluation', (data) => {
+      if (data && data.log) {
+        const logMessage = data.log;
+        evaluationTerminal.value?.writeln(logMessage);
+
+        // Check for completion message
+        if (logMessage.includes('评估任务成功完成') || logMessage.includes('评估任务失败')) {
+          stopEvaluation();
+        }
+      }
+    });
+
+    await modelsApi.startEvaluation(selectedEvalModel.value, selectedDataset.value)
+    ElMessage.success('性能评估任务已启动')
   } catch (error) {
     console.error('性能评估失败:', error)
-    ElMessage.error('性能评估失败，请重试')
-  } finally {
-    evaluating.value = false
+    ElMessage.error('性能评估失败，请查看控制台获取更多信息。')
+    evaluationTerminal.value?.writeln(`错误: ${error.message || '未知错误'}`);
   }
+}
+
+const stopEvaluation = () => {
+  evaluating.value = false;
+  disconnectEvalWs();
+  ElMessage.info('评估已手动停止。');
 }
 
 const getSelectedDatasetName = (datasetId) => {

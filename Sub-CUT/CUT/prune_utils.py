@@ -11,24 +11,6 @@ import torch.nn.utils.prune as prune
 import torch.nn.functional as F
 
 ################################################################################################
-# WebSocket服务实例 - 全局变量，用于在函数中发送消息
-_websocket_service = None
-
-def set_websocket_service(websocket_service):
-    """设置WebSocket服务实例"""
-    global _websocket_service
-    _websocket_service = websocket_service
-
-def send_progress_message(message):
-    """发送进度消息到WebSocket"""
-    global _websocket_service
-    if _websocket_service and _websocket_service.socketio:
-        try:
-            _websocket_service.send_system_message(message, level='info')
-        except Exception as e:
-            print(f"WebSocket发送失败: {e}")
-
-################################################################################################
 # Overwrite PyTorch forward function for Conv2D and Linear to take the mask into account
 def hook_forward_conv2d(self, x):
         return F.conv2d(x, self.weight * self.weight_mask, self.bias,
@@ -42,7 +24,7 @@ def hook_forward_linear(self, x):
 # train_loader: dataloader to fetch data batches used to estimate importance
 # keep_ratio: how many parameters to keep
 # tasks: set of tasks
-def prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks, websocket_service=None):
+def prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks):
     test_net = deepcopy(net)
     grads_abs = {}
     for task in tasks:
@@ -65,19 +47,7 @@ def prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, sel
     # Estimate importance per task in a data-driven manner 
     train_iter = iter(train_loader)
     for i in range(num_batches): 
-        progress_msg = f'{i}/{num_batches} calculating gradient'
-        print(progress_msg)
-        
-        # 使用WebSocket发送进度信息给前端
-        if websocket_service:
-            try:
-                websocket_service.send_system_message(
-                    f"剪枝进度: {progress_msg} ({(i/num_batches)*100:.1f}%)", 
-                    level='info'
-                )
-            except Exception as e:
-                print(f"WebSocket发送失败: {e}")
-        
+        print(f'{i}/{num_batches} calculating gradient2')
         gt_batch = None
         preds = None
         loss = None
@@ -311,7 +281,7 @@ def prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, sel
     return net
 ##############################################
 #SNIP
-def SNIP_prune(net, criterion, train_loader, num_batches, keep_ratio, websocket_service=None):
+def SNIP_prune(net, criterion, train_loader, num_batches, keep_ratio):
     test_net = deepcopy(net)
     grads_abs = []
 
@@ -333,19 +303,7 @@ def SNIP_prune(net, criterion, train_loader, num_batches, keep_ratio, websocket_
     # Estimate importance per task in a data-driven manner 以数据驱动的方式估计每个任务的重要性
     train_iter = iter(train_loader)
     for i in range(num_batches): 
-        progress_msg = f'{i}/{num_batches} calculating gradient'
-        print(progress_msg)
-        
-        # 使用WebSocket发送进度信息给前端
-        if websocket_service:
-            try:
-                websocket_service.send_system_message(
-                    f"SNIP剪枝进度: {progress_msg} ({(i/num_batches)*100:.1f}%)", 
-                    level='info'
-                )
-            except Exception as e:
-                print(f"WebSocket发送失败: {e}")
-        
+        print(f'{i}/{num_batches} calculating gradient')
         gt_batch = None
         preds = None
         loss = None
@@ -489,7 +447,7 @@ def SNIP_prune(net, criterion, train_loader, num_batches, keep_ratio, websocket_
 ################################################################################################
 
 def print_sparsity(prune_net, printing=True):
-    # Print the sparsity
+    # Prine the sparsity
     num = 0
     denom = 0
     ct = 0
@@ -498,25 +456,14 @@ def print_sparsity(prune_net, printing=True):
             if hasattr(module, 'weight'):
                 num += torch.sum(module.weight == 0)
                 denom += module.weight.nelement()
-                layer_sparsity = 100. * torch.sum(module.weight == 0) / module.weight.nelement()
-                
                 if printing:
-                    layer_msg = f"Layer {ct} - Sparsity in weight: {layer_sparsity:.2f}%"
-                    print(layer_msg)
-                    
-                    # 通过WebSocket发送层级稀疏度信息
-                    send_progress_message(layer_msg)
-                    
+                    print(
+                    f"Layer {ct}", "Sparsity in weight: {:.2f}%".format(
+                        100. * torch.sum(module.weight == 0) / module.weight.nelement())
+                    )
                 ct += 1
-    
-    overall_sparsity = num / denom * 100
     if printing:
-        overall_msg = f"Model Sparsity Now: {overall_sparsity:.2f}%"
-        print(overall_msg)
-        
-        # 通过WebSocket发送整体稀疏度信息
-        send_progress_message(overall_msg)
-        
+        print(f"Model Sparsity Now: {num / denom * 100}")
     return num / denom
 
 ################################################################################################

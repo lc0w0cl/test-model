@@ -13,12 +13,14 @@ if __name__ == "__main__":
     parser.add_argument('--dataset', type=str, help='dataset: choose between nyuv2_3, cityscapes, taskonomy', default="cityscapes")
     parser.add_argument('--dest', default='save_model', type=str, help='Destination Save Folder.')
     parser.add_argument('--batch_update', default=16, type=int, help='Batch update.')
+    parser.add_argument('--net_name', default='ResNet34', type=str, help='net_name: choose between ResNet18, ResNet34, ResNet50, ResNet101, ResNet152')
     args = parser.parse_args()
 
     dataset = args.dataset
     dest  = os.path.join(args.dest, f'{dataset}_baseline')
     network_name = f"{dataset}_baseline"
     batch_update = args.batch_update
+    backbone_name = args.net_name
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -59,7 +61,7 @@ if __name__ == "__main__":
     # The elimination of unselected task loss function is mainly realized by adding the number '0 to 4' in the criterion_task parameter.
     # 0 to 4 correspond to task 1 to task 5, respectively.
     ##########################
-    net = SceneNet(config.TASKS_NUM_CLASS, config.BACKBONE_NAME).to(device)
+    net = SceneNet(config.TASKS_NUM_CLASS, backbone_name).to(device)
     # if dataset == "taskonomy":
     #     net = nn.DataParallel(net, device_ids=[0, 1])
 

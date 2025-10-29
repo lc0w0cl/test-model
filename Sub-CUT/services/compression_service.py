@@ -4,8 +4,9 @@
 import sqlite3
 import os
 import threading
+import subprocess
+import sys
 from datetime import datetime
-from CUT import create_pruning, train_prune
 from config import MODEL_SAVE_PATH
 
 class CompressionService:
@@ -84,65 +85,86 @@ class CompressionService:
         def run_compression():
             """在后台线程中执行压缩任务"""
             try:
-                # 设置状态为运行中
-                self._set_status('running', {
-                    'start_time': datetime.now().isoformat(),
-                    'phase': 'starting'
-                })
-                
+                self._set_status('running', {'start_time': datetime.now().isoformat(), 'phase': 'starting'})
                 if websocket_service:
-                    websocket_service.send_system_message(
-                        "开始模型压缩任务...", 
-                        level='info'
-                    )
-                
-                # 执行剪枝创建
-                self._set_status('running', {
-                    'start_time': datetime.now().isoformat(),
-                    'phase': 'creating_pruning'
-                })
-                
-                if websocket_service:
-                    websocket_service.send_system_message(
-                        "正在创建剪枝配置...", 
-                        level='info'
-                    )
+                    websocket_service.send_system_message("开始模型压缩任务...", level='info')
 
-                
-                create_pruning.main(ratio=compression_rate, method=compression_type, websocket_service=websocket_service)
-                
-                # 执行剪枝训练
-                self._set_status('running', {
-                    'start_time': datetime.now().isoformat(),
-                    'phase': 'training_pruning'
-                })
-                
+                # --- 运行 create_pruning.py ---
+                self._set_status('running', {'phase': 'creating_pruning'})
                 if websocket_service:
-                    websocket_service.send_system_message(
-                        "正在进行剪枝训练...", 
-                        level='info'
-                    )
+                    websocket_service.send_system_message("正在创建剪枝配置...", level='info')
                 
-                result = train_prune.main(ratio=compression_rate, method=compression_type, dest=MODEL_SAVE_PATH, websocket_service=websocket_service)
-                
-                # 设置状态为完成
-                self._set_status('completed', {
-                    'start_time': datetime.now().isoformat(),
-                    'end_time': datetime.now().isoformat(),
-                    'phase': 'completed',
-                    'result': result
-                })
-                
-                # 完成消息
+                create_pruning_command = [
+                    sys.executable, '-u', 'create_pruning.py',
+                    '--ratio', str(compression_rate),
+                    '--method', compression_type
+                ]
+                work_dir_create = '/home/bd/data/LJK/Sub-CUT/CUT'
+                process = subprocess.Popen(
+                    create_pruning_command,
+                    cwd=work_dir_create,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    encoding='utf-8',
+                    bufsize=1
+                )
+                for line in iter(process.stdout.readline, ''):
+                    if websocket_service:
+                        websocket_service.send_system_message(line.strip(), level='info')
+                process.stdout.close()
+                return_code = process.wait()
+                if return_code != 0:
+                    raise subprocess.CalledProcessError(return_code, create_pruning_command)
+
+                # --- 运行 train_prune.py ---
+                self._set_status('running', {'phase': 'training_pruning'})
                 if websocket_service:
-                    websocket_service.send_system_message(
-                        "模型压缩任务完成！", 
-                        level='success'
-                    )
+                    websocket_service.send_system_message("正在进行剪枝训练...", level='info')
+
+                abs_model_save_path = os.path.abspath(MODEL_SAVE_PATH)
+                train_prune_command = [
+                    sys.executable, '-u', 'train_prune.py',
+                    '--ratio', str(compression_rate),
+                    '--method', compression_type,
+                    '--dest', abs_model_save_path
+                ]
+                work_dir_train = '/home/bd/data/LJK/CUT_bak'
+                process = subprocess.Popen(
+                    train_prune_command,
+                    cwd=work_dir_train,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    encoding='utf-8',
+                    bufsize=1
+                )
+                log_path = f"logs/cityscapes/cityscapes_{compression_type}_{compression_rate}.txt"
+                full_log_path = os.path.join(work_dir_train, log_path)
+
+                for line in iter(process.stdout.readline, ''):
+                    if websocket_service:
+                        websocket_service.send_system_message(line.strip(), level='info')
+                process.stdout.close()
+                return_code = process.wait()
+                if return_code != 0:
+                    raise subprocess.CalledProcessError(return_code, train_prune_command)
+
+                # --- 任务完成 ---
+                self._set_status('completed', {'end_time': datetime.now().isoformat(), 'phase': 'completed'})
+                if websocket_service:
+                    websocket_service.send_system_message("模型压缩任务完成！", level='success')
                     
-                return result
-                
-            except Exception as e:
+                    # 读取并发送日志
+                    if os.path.exists(full_log_path):
+                        with open(full_log_path, 'r', encoding='utf-8') as f:
+                            log_content = f.read()
+                        websocket_service.send_system_message("--- 训练日志 ---", level='info')
+                        websocket_service.send_system_message(log_content, level='info')
+                    else:
+                        websocket_service.send_system_message(f"警告: 未找到日志文件 {full_log_path}", level='warning')
+
+            except (subprocess.CalledProcessError, Exception) as e:
                 # 设置状态为错误
                 self._set_status('error', {
                     'start_time': datetime.now().isoformat(),

@@ -1,14 +1,14 @@
-prune_pt: Epoch [0], Iter [10/100] Loss: 4.6643, average_loss: 5.2746
-prune_pt: Epoch [0], Iter [20/100] Loss: 3.8240, average_loss: 4.7238
-prune_pt: Epoch [0], Iter [30/100] Loss: 3.5041, average_loss: 4.3557
-prune_pt: Epoch [0], Iter [40/100] Loss: 3.3585, average_loss: 4.1258
-prune_pt: Epoch [1], Iter [50/100] Loss: 3.1527, average_loss: 3.1923
-prune_pt: TEST LOSS on 1th epoch: 3.417897939682007
-prune_pt: Epoch [1], Iter [60/100] Loss: 3.0088, average_loss: 3.1140
-prune_pt: Epoch [1], Iter [70/100] Loss: 2.9207, average_loss: 3.0586
-prune_pt: Epoch [1], Iter [80/100] Loss: 2.7853, average_loss: 3.0065
-prune_pt: Epoch [1], Iter [90/100] Loss: 2.8430, average_loss: 2.9607
-prune_pt: Epoch [2], Iter [100/100] Loss: 2.6864, average_loss: 2.6999
+prune_pt: Epoch [0], Iter [10/100] Loss: 4.6456, average_loss: 5.2929
+prune_pt: Epoch [0], Iter [20/100] Loss: 3.8661, average_loss: 4.7346
+prune_pt: Epoch [0], Iter [30/100] Loss: 3.9710, average_loss: 4.4405
+prune_pt: Epoch [0], Iter [40/100] Loss: 3.4167, average_loss: 4.2117
+prune_pt: Epoch [1], Iter [50/100] Loss: 3.3592, average_loss: 3.3484
+prune_pt: TEST LOSS on 1th epoch: 3.433910608291626
+prune_pt: Epoch [1], Iter [60/100] Loss: 3.2494, average_loss: 3.2875
+prune_pt: Epoch [1], Iter [70/100] Loss: 3.1270, average_loss: 3.2404
+prune_pt: Epoch [1], Iter [80/100] Loss: 2.9958, average_loss: 3.1899
+prune_pt: Epoch [1], Iter [90/100] Loss: 2.9228, average_loss: 3.1370
+prune_pt: Epoch [2], Iter [100/100] Loss: 2.8468, average_loss: 2.8860
 [7e-06]
-prune_pt: TEST LOSS on 2th epoch: 2.450415849685669
-{'seg': {'mIoU': 0.46160056656472775, 'Pixel Acc': 0.569791488647461, 'err': 1.8437141859531403}, 'depth': {'abs_err': 0.034196663562208414, 'rel_err': 0.4895591604113579, 'sigma_1.25': 49.126394605877444, 'sigma_1.25^2': 67.0583099480439, 'sigma_1.25^3': 76.07916804080004}}
+prune_pt: TEST LOSS on 2th epoch: 2.6678037643432617
+{'seg': {'mIoU': 0.22364584269056162, 'Pixel Acc': 0.30796884155273435, 'err': 2.073830348491669}, 'depth': {'abs_err': 0.031526311714202164, 'rel_err': 0.4595493896007538, 'sigma_1.25': 51.61810572526719, 'sigma_1.25^2': 67.63661152935909, 'sigma_1.25^3': 76.88508539471887}}

@@ -7,23 +7,7 @@ import torch
 import torch.distributed as dist
 import copy
 
-# 导入WebSocket相关功能
-try:
-    from .prune_utils import send_progress_message
-except ImportError:
-    # 如果导入失败，定义一个空函数
-    def send_progress_message(message):
-        pass
-
-# 导入WebSocket相关功能
-try:
-    from .prune_utils import send_progress_message
-except ImportError:
-    # 如果导入失败，定义一个空函数
-    def send_progress_message(message):
-        pass
-
-def train(net, dataset, criterion, optimizer, scheduler, train_loader, test_loader, network_name, batch_update, num_gpu = 1, scaler = None, max_iters=20000, save_model=True, log_file=None, method="foo", dest="/data", local_rank = 0, websocket_service=None):
+def train(net, dataset, criterion, optimizer, scheduler, train_loader, test_loader, network_name, batch_update, num_gpu = 1, scaler = None, max_iters=20000, save_model=True, log_file=None, method="foo", dest="/data", local_rank = 0):
     iteration = 0
     epoch = 0
     flag = False
@@ -84,22 +68,10 @@ def train(net, dataset, criterion, optimizer, scheduler, train_loader, test_load
 
             if (iteration+1) % 10 == 0:
                 if local_rank == 0:
-                    loss_msg = f'{method}: Epoch [{epoch}], Iter [{iteration+1}/{max_iters}] Loss: {loss.item():.4f}, average_loss: {total_loss / (i+1):.4f}'
-                    print(loss_msg)
-                    
-                    if log_file:
-                        log_file.write(loss_msg)
-                        log_file.write("\n")
-                    
-                    # 通过WebSocket发送训练进度信息
-                    if websocket_service:
-                        try:
-                            websocket_service.send_system_message(loss_msg, level='info')
-                        except Exception as e:
-                            print(f"WebSocket发送失败: {e}")
-                    else:
-                        # 使用全局WebSocket服务
-                        send_progress_message(loss_msg)
+                    print(f'{method}: Epoch [%d], Iter [%d/%d] Loss: %.4f, average_loss: %.4f'
+                        % (epoch, iteration+1, max_iters, loss.item(), total_loss / (i+1)))
+                    log_file.write(f'{method}: Epoch [%d], Iter [%d/%d] Loss: %.4f, average_loss: %.4f' % (epoch, iteration+1, max_iters, loss.item(), total_loss / (i+1)))
+                    log_file.write("\n")
             # Save the model
             # if save_model:
             #     if local_rank == 0:
@@ -110,21 +82,9 @@ def train(net, dataset, criterion, optimizer, scheduler, train_loader, test_load
             
             if iteration % 100 == 0:
                 if local_rank == 0:
-                    lr_msg = f'Learning Rate: {scheduler.get_last_lr()}'
-                    print(lr_msg)
-                    
-                    if log_file:
-                        log_file.write(lr_msg)
-                        log_file.write("\n")
-                    
-                    # 通过WebSocket发送学习率信息
-                    if websocket_service:
-                        try:
-                            websocket_service.send_system_message(lr_msg, level='info')
-                        except Exception as e:
-                            print(f"WebSocket发送失败: {e}")
-                    else:
-                        send_progress_message(lr_msg)
+                    print(scheduler.get_last_lr())
+                    log_file.write(f'{scheduler.get_last_lr()}')
+                    log_file.write("\n")
             if iteration > max_iters:
                 flag = True
                 break
@@ -162,21 +122,9 @@ def train(net, dataset, criterion, optimizer, scheduler, train_loader, test_load
                         dist.reduce(test_loss, 0, op=dist.ReduceOp.SUM)
                     test_loss /= int(num_gpu)
                     if local_rank == 0:
-                        test_loss_msg = f"{method}: TEST LOSS on {epoch}th epoch: {float(test_loss):.4f}"
-                        print(test_loss_msg)
-                        
-                        if log_file:
-                            log_file.write(test_loss_msg)
-                            log_file.write("\n")
-                        
-                        # 通过WebSocket发送测试损失信息
-                        if websocket_service:
-                            try:
-                                websocket_service.send_system_message(test_loss_msg, level='info')
-                            except Exception as e:
-                                print(f"WebSocket发送失败: {e}")
-                        else:
-                            send_progress_message(test_loss_msg)
+                        print(f"{method}: TEST LOSS on {epoch}th epoch:", float(test_loss))
+                        log_file.write(f"{method}: TEST LOSS on {epoch}th epoch: {test_loss}")
+                        log_file.write("\n")
                     if save_model:
                         if best_test_loss is None:
                             best_test_loss = test_loss

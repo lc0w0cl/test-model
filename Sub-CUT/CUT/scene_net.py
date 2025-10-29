@@ -6,7 +6,7 @@
 import torch
 import torch.nn as nn
 import numpy as np
-from .scene_net_base_blocks import *
+from scene_net_base_blocks import *
 import torch.nn.functional as F
 
 ################################################################################################

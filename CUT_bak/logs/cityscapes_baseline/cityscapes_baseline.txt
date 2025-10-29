@@ -1,0 +1,261 @@
+baseline: Epoch [0], Iter [10/2000] Loss: 3.9016, average_loss: 13.1999
+baseline: Epoch [0], Iter [20/2000] Loss: 2.6923, average_loss: 8.2093
+baseline: Epoch [0], Iter [30/2000] Loss: 2.5052, average_loss: 6.3355
+baseline: Epoch [0], Iter [40/2000] Loss: 2.3348, average_loss: 5.3514
+baseline: Epoch [1], Iter [50/2000] Loss: 2.1158, average_loss: 2.1742
+baseline: TEST LOSS on 1th epoch: 1.9425801038742065
+baseline: Epoch [1], Iter [60/2000] Loss: 2.0183, average_loss: 2.1257
+baseline: Epoch [1], Iter [70/2000] Loss: 1.9281, average_loss: 2.0835
+baseline: Epoch [1], Iter [80/2000] Loss: 2.0233, average_loss: 2.0497
+baseline: Epoch [1], Iter [90/2000] Loss: 1.8075, average_loss: 2.0108
+baseline: Epoch [2], Iter [100/2000] Loss: 1.7408, average_loss: 1.7795
+[0.0001]
+baseline: TEST LOSS on 2th epoch: 1.9231857061386108
+baseline: Epoch [2], Iter [110/2000] Loss: 1.6662, average_loss: 1.7473
+baseline: Epoch [2], Iter [120/2000] Loss: 1.7419, average_loss: 1.7305
+baseline: Epoch [2], Iter [130/2000] Loss: 1.5797, average_loss: 1.6940
+baseline: Epoch [2], Iter [140/2000] Loss: 1.5706, average_loss: 1.6799
+baseline: Epoch [3], Iter [150/2000] Loss: 1.4287, average_loss: 1.5511
+baseline: TEST LOSS on 3th epoch: 1.5071980953216553
+baseline: Epoch [3], Iter [160/2000] Loss: 1.5159, average_loss: 1.5215
+baseline: Epoch [3], Iter [170/2000] Loss: 1.4191, average_loss: 1.5070
+baseline: Epoch [3], Iter [180/2000] Loss: 1.4326, average_loss: 1.4903
+baseline: Epoch [4], Iter [190/2000] Loss: 1.4336, average_loss: 1.4966
+baseline: Epoch [4], Iter [200/2000] Loss: 1.5771, average_loss: 1.4645
+[0.0001]
+baseline: TEST LOSS on 4th epoch: 1.4649187326431274
+baseline: Epoch [4], Iter [210/2000] Loss: 1.3168, average_loss: 1.4179
+baseline: Epoch [4], Iter [220/2000] Loss: 1.2772, average_loss: 1.3932
+baseline: Epoch [4], Iter [230/2000] Loss: 1.3871, average_loss: 1.3754
+baseline: Epoch [5], Iter [240/2000] Loss: 1.2858, average_loss: 1.3648
+baseline: Epoch [5], Iter [250/2000] Loss: 1.1390, average_loss: 1.3208
+baseline: TEST LOSS on 5th epoch: 1.3679499626159668
+baseline: Epoch [5], Iter [260/2000] Loss: 1.2733, average_loss: 1.2983
+baseline: Epoch [5], Iter [270/2000] Loss: 1.2167, average_loss: 1.2904
+baseline: Epoch [5], Iter [280/2000] Loss: 1.2134, average_loss: 1.2782
+baseline: Epoch [6], Iter [290/2000] Loss: 1.1822, average_loss: 1.2524
+baseline: Epoch [6], Iter [300/2000] Loss: 1.2969, average_loss: 1.2151
+[0.0001]
+baseline: TEST LOSS on 6th epoch: 1.3970389366149902
+baseline: Epoch [6], Iter [310/2000] Loss: 1.2071, average_loss: 1.2132
+baseline: Epoch [6], Iter [320/2000] Loss: 1.2182, average_loss: 1.2127
+baseline: Epoch [7], Iter [330/2000] Loss: 1.2781, average_loss: 1.2781
+baseline: Epoch [7], Iter [340/2000] Loss: 1.1255, average_loss: 1.1899
+baseline: Epoch [7], Iter [350/2000] Loss: 1.1356, average_loss: 1.1804
+baseline: TEST LOSS on 7th epoch: 1.2544445991516113
+baseline: Epoch [7], Iter [360/2000] Loss: 1.1591, average_loss: 1.1807
+baseline: Epoch [7], Iter [370/2000] Loss: 1.1272, average_loss: 1.1709
+baseline: Epoch [8], Iter [380/2000] Loss: 1.1900, average_loss: 1.1414
+baseline: Epoch [8], Iter [390/2000] Loss: 1.1384, average_loss: 1.1511
+baseline: Epoch [8], Iter [400/2000] Loss: 1.1954, average_loss: 1.1458
+[7e-05]
+baseline: TEST LOSS on 8th epoch: 1.211172103881836
+baseline: Epoch [8], Iter [410/2000] Loss: 1.2127, average_loss: 1.1343
+baseline: Epoch [8], Iter [420/2000] Loss: 1.2846, average_loss: 1.1253
+baseline: Epoch [9], Iter [430/2000] Loss: 1.0959, average_loss: 1.0833
+baseline: Epoch [9], Iter [440/2000] Loss: 0.9718, average_loss: 1.0632
+baseline: Epoch [9], Iter [450/2000] Loss: 1.0565, average_loss: 1.0621
+baseline: TEST LOSS on 9th epoch: 1.0952701568603516
+baseline: Epoch [9], Iter [460/2000] Loss: 1.1083, average_loss: 1.0557
+baseline: Epoch [9], Iter [470/2000] Loss: 1.0062, average_loss: 1.0551
+baseline: Epoch [10], Iter [480/2000] Loss: 1.0294, average_loss: 1.0298
+baseline: Epoch [10], Iter [490/2000] Loss: 1.1781, average_loss: 1.0234
+baseline: Epoch [10], Iter [500/2000] Loss: 1.0463, average_loss: 1.0271
+[7e-05]
+baseline: TEST LOSS on 10th epoch: 1.0780792236328125
+baseline: Epoch [10], Iter [510/2000] Loss: 1.0744, average_loss: 1.0202
+baseline: Epoch [11], Iter [520/2000] Loss: 1.1036, average_loss: 1.0945
+baseline: Epoch [11], Iter [530/2000] Loss: 1.0161, average_loss: 1.0345
+baseline: Epoch [11], Iter [540/2000] Loss: 1.1756, average_loss: 1.0282
+baseline: Epoch [11], Iter [550/2000] Loss: 1.0369, average_loss: 1.0177
+baseline: TEST LOSS on 11th epoch: 1.0862245559692383
+baseline: Epoch [11], Iter [560/2000] Loss: 0.9464, average_loss: 1.0207
+baseline: Epoch [12], Iter [570/2000] Loss: 1.0779, average_loss: 1.0238
+baseline: Epoch [12], Iter [580/2000] Loss: 0.9789, average_loss: 1.0080
+baseline: Epoch [12], Iter [590/2000] Loss: 1.0247, average_loss: 1.0139
+baseline: Epoch [12], Iter [600/2000] Loss: 1.0393, average_loss: 1.0169
+[7e-05]
+baseline: TEST LOSS on 12th epoch: 1.0989552736282349
+baseline: Epoch [12], Iter [610/2000] Loss: 0.9551, average_loss: 1.0094
+baseline: Epoch [13], Iter [620/2000] Loss: 0.9101, average_loss: 0.9820
+baseline: Epoch [13], Iter [630/2000] Loss: 0.9320, average_loss: 0.9672
+baseline: Epoch [13], Iter [640/2000] Loss: 1.0655, average_loss: 0.9685
+baseline: Epoch [13], Iter [650/2000] Loss: 0.9411, average_loss: 0.9717
+baseline: TEST LOSS on 13th epoch: 1.1334478855133057
+baseline: Epoch [14], Iter [660/2000] Loss: 0.9155, average_loss: 0.9167
+baseline: Epoch [14], Iter [670/2000] Loss: 0.9986, average_loss: 0.9788
+baseline: Epoch [14], Iter [680/2000] Loss: 0.9571, average_loss: 0.9776
+baseline: Epoch [14], Iter [690/2000] Loss: 1.0037, average_loss: 0.9731
+baseline: Epoch [14], Iter [700/2000] Loss: 0.9769, average_loss: 0.9679
+[7e-05]
+baseline: TEST LOSS on 14th epoch: 1.477722406387329
+baseline: Epoch [15], Iter [710/2000] Loss: 1.0513, average_loss: 0.9839
+baseline: Epoch [15], Iter [720/2000] Loss: 1.0052, average_loss: 0.9796
+baseline: Epoch [15], Iter [730/2000] Loss: 0.8969, average_loss: 0.9601
+baseline: Epoch [15], Iter [740/2000] Loss: 0.8874, average_loss: 0.9500
+baseline: Epoch [15], Iter [750/2000] Loss: 1.1278, average_loss: 0.9514
+baseline: TEST LOSS on 15th epoch: 1.0062662363052368
+baseline: Epoch [16], Iter [760/2000] Loss: 0.9401, average_loss: 0.9666
+baseline: Epoch [16], Iter [770/2000] Loss: 0.9828, average_loss: 0.9524
+baseline: Epoch [16], Iter [780/2000] Loss: 0.9536, average_loss: 0.9538
+baseline: Epoch [16], Iter [790/2000] Loss: 0.8753, average_loss: 0.9453
+baseline: Epoch [17], Iter [800/2000] Loss: 0.9946, average_loss: 0.9946
+[4.899999999999999e-05]
+baseline: TEST LOSS on 17th epoch: 0.9827141761779785
+baseline: Epoch [17], Iter [810/2000] Loss: 0.8584, average_loss: 0.9339
+baseline: Epoch [17], Iter [820/2000] Loss: 0.7858, average_loss: 0.9170
+baseline: Epoch [17], Iter [830/2000] Loss: 0.8505, average_loss: 0.9096
+baseline: Epoch [17], Iter [840/2000] Loss: 0.9428, average_loss: 0.9024
+baseline: Epoch [18], Iter [850/2000] Loss: 0.8381, average_loss: 0.9245
+baseline: TEST LOSS on 18th epoch: 1.0846877098083496
+baseline: Epoch [18], Iter [860/2000] Loss: 0.8665, average_loss: 0.9101
+baseline: Epoch [18], Iter [870/2000] Loss: 0.8633, average_loss: 0.8923
+baseline: Epoch [18], Iter [880/2000] Loss: 0.9904, average_loss: 0.9006
+baseline: Epoch [18], Iter [890/2000] Loss: 0.8675, average_loss: 0.8938
+baseline: Epoch [19], Iter [900/2000] Loss: 0.8687, average_loss: 0.8630
+[4.899999999999999e-05]
+baseline: TEST LOSS on 19th epoch: 0.9810410141944885
+baseline: Epoch [19], Iter [910/2000] Loss: 0.9155, average_loss: 0.8900
+baseline: Epoch [19], Iter [920/2000] Loss: 0.8664, average_loss: 0.8811
+baseline: Epoch [19], Iter [930/2000] Loss: 0.8306, average_loss: 0.8848
+baseline: Epoch [19], Iter [940/2000] Loss: 0.8335, average_loss: 0.8788
+baseline: Epoch [20], Iter [950/2000] Loss: 0.8170, average_loss: 0.8656
+baseline: TEST LOSS on 20th epoch: 0.9884995818138123
+baseline: Epoch [20], Iter [960/2000] Loss: 0.8614, average_loss: 0.8512
+baseline: Epoch [20], Iter [970/2000] Loss: 0.8383, average_loss: 0.8569
+baseline: Epoch [20], Iter [980/2000] Loss: 0.9633, average_loss: 0.8685
+baseline: Epoch [21], Iter [990/2000] Loss: 0.7997, average_loss: 0.8492
+baseline: Epoch [21], Iter [1000/2000] Loss: 0.8608, average_loss: 0.8489
+[4.899999999999999e-05]
+baseline: TEST LOSS on 21th epoch: 1.0183185338974
+baseline: Epoch [21], Iter [1010/2000] Loss: 0.8873, average_loss: 0.8545
+baseline: Epoch [21], Iter [1020/2000] Loss: 0.8968, average_loss: 0.8653
+baseline: Epoch [21], Iter [1030/2000] Loss: 0.8040, average_loss: 0.8596
+baseline: Epoch [22], Iter [1040/2000] Loss: 0.9179, average_loss: 0.8923
+baseline: Epoch [22], Iter [1050/2000] Loss: 0.8293, average_loss: 0.8771
+baseline: TEST LOSS on 22th epoch: 1.000791072845459
+baseline: Epoch [22], Iter [1060/2000] Loss: 0.8835, average_loss: 0.8701
+baseline: Epoch [22], Iter [1070/2000] Loss: 0.8345, average_loss: 0.8681
+baseline: Epoch [22], Iter [1080/2000] Loss: 0.8959, average_loss: 0.8670
+baseline: Epoch [23], Iter [1090/2000] Loss: 0.8167, average_loss: 0.8693
+baseline: Epoch [23], Iter [1100/2000] Loss: 0.9173, average_loss: 0.8488
+[4.899999999999999e-05]
+baseline: TEST LOSS on 23th epoch: 1.2820453643798828
+baseline: Epoch [23], Iter [1110/2000] Loss: 0.7813, average_loss: 0.8532
+baseline: Epoch [23], Iter [1120/2000] Loss: 0.7812, average_loss: 0.8492
+baseline: Epoch [24], Iter [1130/2000] Loss: 0.8327, average_loss: 0.8307
+baseline: Epoch [24], Iter [1140/2000] Loss: 0.8742, average_loss: 0.8354
+baseline: Epoch [24], Iter [1150/2000] Loss: 0.8720, average_loss: 0.8407
+baseline: TEST LOSS on 24th epoch: 1.07659113407135
+baseline: Epoch [24], Iter [1160/2000] Loss: 0.8193, average_loss: 0.8403
+baseline: Epoch [24], Iter [1170/2000] Loss: 0.8947, average_loss: 0.8426
+baseline: Epoch [25], Iter [1180/2000] Loss: 0.8549, average_loss: 0.8424
+baseline: Epoch [25], Iter [1190/2000] Loss: 0.7892, average_loss: 0.8190
+baseline: Epoch [25], Iter [1200/2000] Loss: 0.8029, average_loss: 0.8147
+[3.4299999999999993e-05]
+baseline: TEST LOSS on 25th epoch: 0.8953666090965271
+baseline: Epoch [25], Iter [1210/2000] Loss: 0.8739, average_loss: 0.8111
+baseline: Epoch [25], Iter [1220/2000] Loss: 0.9639, average_loss: 0.8129
+baseline: Epoch [26], Iter [1230/2000] Loss: 0.8830, average_loss: 0.8384
+baseline: Epoch [26], Iter [1240/2000] Loss: 0.8189, average_loss: 0.8240
+baseline: Epoch [26], Iter [1250/2000] Loss: 0.8966, average_loss: 0.8230
+baseline: TEST LOSS on 26th epoch: 0.8639118075370789
+baseline: Epoch [26], Iter [1260/2000] Loss: 0.8553, average_loss: 0.8239
+baseline: Epoch [27], Iter [1270/2000] Loss: 0.8036, average_loss: 0.8036
+baseline: Epoch [27], Iter [1280/2000] Loss: 0.8867, average_loss: 0.8024
+baseline: Epoch [27], Iter [1290/2000] Loss: 0.7973, average_loss: 0.7989
+baseline: Epoch [27], Iter [1300/2000] Loss: 0.8069, average_loss: 0.7946
+[3.4299999999999993e-05]
+baseline: TEST LOSS on 27th epoch: 0.8869361877441406
+baseline: Epoch [27], Iter [1310/2000] Loss: 0.8161, average_loss: 0.7955
+baseline: Epoch [28], Iter [1320/2000] Loss: 0.7806, average_loss: 0.8096
+baseline: Epoch [28], Iter [1330/2000] Loss: 0.7708, average_loss: 0.8039
+baseline: Epoch [28], Iter [1340/2000] Loss: 0.8453, average_loss: 0.8101
+baseline: Epoch [28], Iter [1350/2000] Loss: 0.8589, average_loss: 0.8040
+baseline: TEST LOSS on 28th epoch: 0.8998846411705017
+baseline: Epoch [28], Iter [1360/2000] Loss: 0.8259, average_loss: 0.8038
+baseline: Epoch [29], Iter [1370/2000] Loss: 0.7273, average_loss: 0.7656
+baseline: Epoch [29], Iter [1380/2000] Loss: 0.7924, average_loss: 0.7792
+baseline: Epoch [29], Iter [1390/2000] Loss: 0.8536, average_loss: 0.7826
+baseline: Epoch [29], Iter [1400/2000] Loss: 0.7423, average_loss: 0.7827
+[3.4299999999999993e-05]
+baseline: TEST LOSS on 29th epoch: 0.8994846940040588
+baseline: Epoch [29], Iter [1410/2000] Loss: 0.7991, average_loss: 0.7840
+baseline: Epoch [30], Iter [1420/2000] Loss: 0.8379, average_loss: 0.7758
+baseline: Epoch [30], Iter [1430/2000] Loss: 0.7523, average_loss: 0.7646
+baseline: Epoch [30], Iter [1440/2000] Loss: 0.8214, average_loss: 0.7663
+baseline: Epoch [30], Iter [1450/2000] Loss: 0.8470, average_loss: 0.7726
+baseline: TEST LOSS on 30th epoch: 0.8472546339035034
+baseline: Epoch [31], Iter [1460/2000] Loss: 0.8087, average_loss: 0.7685
+baseline: Epoch [31], Iter [1470/2000] Loss: 0.7735, average_loss: 0.7846
+baseline: Epoch [31], Iter [1480/2000] Loss: 0.7555, average_loss: 0.7810
+baseline: Epoch [31], Iter [1490/2000] Loss: 0.7687, average_loss: 0.7794
+baseline: Epoch [31], Iter [1500/2000] Loss: 0.6401, average_loss: 0.7705
+[3.4299999999999993e-05]
+baseline: TEST LOSS on 31th epoch: 0.8176657557487488
+baseline: Epoch [32], Iter [1510/2000] Loss: 0.7133, average_loss: 0.7484
+baseline: Epoch [32], Iter [1520/2000] Loss: 0.7036, average_loss: 0.7574
+baseline: Epoch [32], Iter [1530/2000] Loss: 0.7993, average_loss: 0.7538
+baseline: Epoch [32], Iter [1540/2000] Loss: 0.6914, average_loss: 0.7571
+baseline: Epoch [32], Iter [1550/2000] Loss: 0.7546, average_loss: 0.7549
+baseline: TEST LOSS on 32th epoch: 0.8833134174346924
+baseline: Epoch [33], Iter [1560/2000] Loss: 0.8061, average_loss: 0.7604
+baseline: Epoch [33], Iter [1570/2000] Loss: 0.7399, average_loss: 0.7625
+baseline: Epoch [33], Iter [1580/2000] Loss: 0.8189, average_loss: 0.7633
+baseline: Epoch [33], Iter [1590/2000] Loss: 0.8268, average_loss: 0.7727
+baseline: Epoch [34], Iter [1600/2000] Loss: 0.7941, average_loss: 0.7693
+[2.4009999999999995e-05]
+baseline: TEST LOSS on 34th epoch: 1.185446858406067
+baseline: Epoch [34], Iter [1610/2000] Loss: 0.7914, average_loss: 0.7460
+baseline: Epoch [34], Iter [1620/2000] Loss: 0.6982, average_loss: 0.7441
+baseline: Epoch [34], Iter [1630/2000] Loss: 0.7259, average_loss: 0.7462
+baseline: Epoch [34], Iter [1640/2000] Loss: 0.7093, average_loss: 0.7454
+baseline: Epoch [35], Iter [1650/2000] Loss: 0.8152, average_loss: 0.7867
+baseline: TEST LOSS on 35th epoch: 0.9900223612785339
+baseline: Epoch [35], Iter [1660/2000] Loss: 0.8132, average_loss: 0.7605
+baseline: Epoch [35], Iter [1670/2000] Loss: 0.7530, average_loss: 0.7435
+baseline: Epoch [35], Iter [1680/2000] Loss: 0.7707, average_loss: 0.7411
+baseline: Epoch [35], Iter [1690/2000] Loss: 0.6893, average_loss: 0.7395
+baseline: Epoch [36], Iter [1700/2000] Loss: 0.6927, average_loss: 0.7279
+[2.4009999999999995e-05]
+baseline: TEST LOSS on 36th epoch: 0.8252334594726562
+baseline: Epoch [36], Iter [1710/2000] Loss: 0.7116, average_loss: 0.7200
+baseline: Epoch [36], Iter [1720/2000] Loss: 0.7446, average_loss: 0.7314
+baseline: Epoch [36], Iter [1730/2000] Loss: 0.6832, average_loss: 0.7342
+baseline: Epoch [37], Iter [1740/2000] Loss: 0.8257, average_loss: 0.8257
+baseline: Epoch [37], Iter [1750/2000] Loss: 0.7394, average_loss: 0.7596
+baseline: TEST LOSS on 37th epoch: 1.0935496091842651
+baseline: Epoch [37], Iter [1760/2000] Loss: 0.6965, average_loss: 0.7556
+baseline: Epoch [37], Iter [1770/2000] Loss: 0.6700, average_loss: 0.7457
+baseline: Epoch [37], Iter [1780/2000] Loss: 0.6981, average_loss: 0.7407
+baseline: Epoch [38], Iter [1790/2000] Loss: 0.7170, average_loss: 0.7274
+baseline: Epoch [38], Iter [1800/2000] Loss: 0.8003, average_loss: 0.7267
+[2.4009999999999995e-05]
+baseline: TEST LOSS on 38th epoch: 0.8513143062591553
+baseline: Epoch [38], Iter [1810/2000] Loss: 0.7791, average_loss: 0.7373
+baseline: Epoch [38], Iter [1820/2000] Loss: 0.6956, average_loss: 0.7344
+baseline: Epoch [38], Iter [1830/2000] Loss: 0.7427, average_loss: 0.7393
+baseline: Epoch [39], Iter [1840/2000] Loss: 0.6799, average_loss: 0.7247
+baseline: Epoch [39], Iter [1850/2000] Loss: 0.7206, average_loss: 0.7238
+baseline: TEST LOSS on 39th epoch: 0.8456249237060547
+baseline: Epoch [39], Iter [1860/2000] Loss: 0.7631, average_loss: 0.7227
+baseline: Epoch [39], Iter [1870/2000] Loss: 0.7926, average_loss: 0.7309
+baseline: Epoch [39], Iter [1880/2000] Loss: 0.6768, average_loss: 0.7339
+baseline: Epoch [40], Iter [1890/2000] Loss: 0.6727, average_loss: 0.7434
+baseline: Epoch [40], Iter [1900/2000] Loss: 0.7605, average_loss: 0.7366
+[2.4009999999999995e-05]
+baseline: TEST LOSS on 40th epoch: 0.8592217564582825
+baseline: Epoch [40], Iter [1910/2000] Loss: 0.7588, average_loss: 0.7368
+baseline: Epoch [40], Iter [1920/2000] Loss: 0.6732, average_loss: 0.7370
+baseline: Epoch [41], Iter [1930/2000] Loss: 0.7726, average_loss: 0.7147
+baseline: Epoch [41], Iter [1940/2000] Loss: 0.7197, average_loss: 0.7276
+baseline: Epoch [41], Iter [1950/2000] Loss: 0.6981, average_loss: 0.7232
+baseline: TEST LOSS on 41th epoch: 0.8776024580001831
+baseline: Epoch [41], Iter [1960/2000] Loss: 0.6624, average_loss: 0.7192
+baseline: Epoch [41], Iter [1970/2000] Loss: 0.7555, average_loss: 0.7266
+baseline: Epoch [42], Iter [1980/2000] Loss: 0.7546, average_loss: 0.7344
+baseline: Epoch [42], Iter [1990/2000] Loss: 0.6976, average_loss: 0.7397
+baseline: Epoch [42], Iter [2000/2000] Loss: 0.7080, average_loss: 0.7341
+[1.6806999999999997e-05]
+baseline: TEST LOSS on 42th epoch: 0.8091993927955627
+{'seg': {'mIoU': 0.34132138796029415, 'Pixel Acc': 0.7254800262451172, 'err': 0.5602190885841847}, 'depth': {'abs_err': 0.023157448614016175, 'rel_err': 0.37951678815484047, 'sigma_1.25': 66.40999207819983, 'sigma_1.25^2': 84.91415766652074, 'sigma_1.25^3': 92.37198696894666}}

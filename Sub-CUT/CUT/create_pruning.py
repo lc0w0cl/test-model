@@ -2,14 +2,14 @@ import os
 import torch
 from torch.utils.data import DataLoader
 
-from CUT.dataloaders import *
-from CUT.scene_net import *
-from CUT.prune_utils import *
-from CUT.loss import Our_SceneNetLoss
+from dataloaders import *
+from scene_net import *
+from prune_utils import *
+from loss import Our_SceneNetLoss
 
 import argparse
 
-def create_pruned_model_nyuv2(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks, websocket_service=None):
+def create_pruned_model_nyuv2(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks):
     if ratio == 90:
         keep_ratio = 0.08
     elif ratio == 70:
@@ -20,10 +20,10 @@ def create_pruned_model_nyuv2(net, ratio, criterion, train_loader, num_batches, 
         keep_ratio = 0.675
     else:
         keep_ratio = (100 - ratio) / 100
-    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks, websocket_service)
+    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks)
     return net
 
-def create_pruned_model_cityscapes(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks, websocket_service=None):
+def create_pruned_model_cityscapes(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks):
     if ratio == 90:
         keep_ratio = 0.095
     elif ratio == 70:
@@ -34,10 +34,10 @@ def create_pruned_model_cityscapes(net, ratio, criterion, train_loader, num_batc
         keep_ratio = 0.71
     else:
         keep_ratio = (100 - ratio) / 100
-    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks, websocket_service)
+    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks)
     return net
 
-def create_pruned_model_taskonomy(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks, websocket_service=None):
+def create_pruned_model_taskonomy(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks):
     if ratio == 90:
         keep_ratio = 0.1
     elif ratio == 70:
@@ -48,44 +48,58 @@ def create_pruned_model_taskonomy(net, ratio, criterion, train_loader, num_batch
         keep_ratio = 0.675
     else:
         keep_ratio = (100 - ratio) / 100
-    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks, websocket_service)
+    net = prune_net(net, criterion, train_loader, num_batches, keep_ratio, device, selected_tasks, tasks)
     return net
 
-def create_prune_model(dataset, ratio, num_batches, method, config, device, net, train_loader, selected_tasks, websocket_service=None):
+def create_prune_model(dataset, ratio, num_batches, method, config, device, net, train_loader, selected_tasks):
     if method == "prune_pt":
         criterion = Our_SceneNetLoss(dataset, config.TASKS, config.TASKS_NUM_CLASS, config.LAMBDAS, device, config.DATA_ROOT)
         if dataset in ["nyuv2", 'nyuv2_3']:
-            net = create_pruned_model_nyuv2(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS, websocket_service=websocket_service)
+            net = create_pruned_model_nyuv2(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS)
         elif dataset == "cityscapes":
-            net = create_pruned_model_cityscapes(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS, websocket_service=websocket_service)
+            net = create_pruned_model_cityscapes(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS)
         elif dataset == "taskonomy":
-            net = create_pruned_model_taskonomy(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS, websocket_service=websocket_service)
+            net = create_pruned_model_taskonomy(net, ratio, criterion, train_loader, num_batches, device, selected_tasks, tasks=config.TASKS)
     else:
         print("Unrecognized Dataset Name.")
         
     return net
 
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', type=str, help='dataset: choose between nyuv2_3, cityscapes, taskonomy', default="cityscapes")
+    parser.add_argument('--num_batches',type=int, help='number of batches to estimate importance', default=50)
+    parser.add_argument('--method', type=str, help='method name', default="prune_pt")
+    parser.add_argument('--ratio',type=int, help='percentage of sparsity level', default=90)
+    parser.add_argument('--dest', default='save_model', type=str, help='Destination Save Folder.')
+    parser.add_argument('--net_name', default='ResNet34', type=str, help='net_name: choose between ResNet18, ResNet34, ResNet50, ResNet101, ResNet152')
+    args = parser.parse_args()
 
-def main(dataset="cityscapes", ratio=90, num_batches=50, method="prune_pt", dest='save_model', websocket_service=None):
+    dataset = args.dataset
+    ratio = args.ratio
+    num_batches = args.num_batches
+    method = args.method
+    dest = args.dest
+    backbone_name = args.net_name
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     
     if dataset == "nyuv2_3":
-        from CUT.config_nyuv2_3task import Config
+        from config_nyuv2_3task import Config
         config = Config()
         train_dataset = NYU_v2(config.DATA_ROOT, 'train', crop_h=config.CROP_H, crop_w=config.CROP_W)
         train_loader = DataLoader(train_dataset, batch_size = config.BATCH_SIZE, num_workers = 8, shuffle=True, pin_memory=True)
         # test_dataset = NYU_v2(config.DATA_ROOT, 'test')
         # test_loader = DataLoader(test_dataset, batch_size = 1, num_workers = 8, shuffle=True, pin_memory=True)
     elif dataset == "cityscapes":
-        from CUT.config_cityscapes import Config
+        from config_cityscapes import Config
         config = Config()
         train_dataset = CityScapes(config.DATA_ROOT, 'train', crop_h=config.CROP_H, crop_w=config.CROP_W)
         train_loader = DataLoader(train_dataset, batch_size = int(config.BATCH_SIZE / 2), num_workers = 8, shuffle=True, pin_memory=True)
         # test_dataset = CityScapes(config.DATA_ROOT, 'test')
         # test_loader = DataLoader(test_dataset, batch_size = 1, num_workers = 8, shuffle=True, pin_memory=True)
     elif dataset == "taskonomy":
-        from CUT.config_taskonomy import Config
+        from config_taskonomy import Config
         config = Config()
         train_dataset = Taskonomy(config.DATA_ROOT, 'train', crop_h=config.CROP_H, crop_w=config.CROP_W)
         train_loader = DataLoader(train_dataset, batch_size = config.BATCH_SIZE//4, num_workers = 8, shuffle=True, pin_memory=True)
@@ -105,7 +119,7 @@ def main(dataset="cityscapes", ratio=90, num_batches=50, method="prune_pt", dest
     os.makedirs(f"{dest}/{ratio}_{dataset}", exist_ok=True)
     print(save_path)
 
-    net = SceneNet(config.TASKS_NUM_CLASS, config.BACKBONE_NAME).to(device)
+    net = SceneNet(config.TASKS_NUM_CLASS, backbone_name).to(device)
     if dataset == "taskonomy":
         trained_model_path = "/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth"
     elif dataset == "nyuv2_3":
@@ -124,8 +138,7 @@ def main(dataset="cityscapes", ratio=90, num_batches=50, method="prune_pt", dest
     net.load_state_dict(modified_state_dict)
     # net.load_state_dict(orgin_dict)
 
-    net = create_prune_model(dataset, ratio, num_batches, method, config, device, net, train_loader, selected_tasks, websocket_service)
+    net = create_prune_model(dataset, ratio, num_batches, method, config, device, net, train_loader, selected_tasks)
 
     print(f"Saving the pruned model to {save_path}")
     torch.save(net.state_dict(), save_path)
-

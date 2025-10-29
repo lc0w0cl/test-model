@@ -9,7 +9,6 @@ from services.performance_service import PerformanceService
 from services.compression_service import CompressionService
 
 from services.websocket_service import WebSocketService
-from CUT.prune_utils import prune_net, SNIP_prune, set_websocket_service
 import threading
 
 app: Flask = Flask(__name__)
@@ -27,8 +26,6 @@ compression_service = CompressionService()
 websocket_service = WebSocketService()
 socketio = websocket_service.init_socketio(app)
 
-# 设置全局WebSocket服务用于剪枝
-set_websocket_service(websocket_service)
 
 @app.route('/websocket-test')
 def websocket_test():

@@ -347,9 +347,9 @@ const startEvaluation = async () => {
         evaluationTerminal.value?.writeln(logMessage);
 
         // Check for completion message
-        if (logMessage.includes('评估任务成功完成') || logMessage.includes('评估任务失败')) {
-          stopEvaluation();
-        }
+        // if (logMessage.includes('评估任务成功完成') || logMessage.includes('评估任务失败')) {
+        //   stopEvaluation();
+        // }
       }
     });
 

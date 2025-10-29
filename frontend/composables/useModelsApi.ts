@@ -57,6 +57,7 @@ const EXTERNAL_ENDPOINTS = {
   },
   PERFORMANCE: {
     EVALUATE: `${API_CONFIG.FEDERATION_API_BASE_URL}/api/performance/evaluate`,
+    STOP: `${API_CONFIG.FEDERATION_API_BASE_URL}/api/performance/stop`,
   }
 }
 
@@ -256,6 +257,16 @@ export const useModelsApi = () => {
     return response
   }
 
+  const stopEvaluation = async (task_id: string) => {
+    const response = await $fetch<ApiResponse<any>>(EXTERNAL_ENDPOINTS.PERFORMANCE.STOP, {
+      method: 'POST',
+      body: {
+        task_id,
+      }
+    })
+    return response
+  }
+
   return {
     getModels,
     getModel,
@@ -269,6 +280,7 @@ export const useModelsApi = () => {
     startCompression,
     completeCompression,
     startEvaluation,
+    stopEvaluation,
   }
 }
 

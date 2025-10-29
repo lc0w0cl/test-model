@@ -6,6 +6,7 @@ import logging
 import os
 import subprocess
 import threading
+import uuid
 from flask import Blueprint, request, jsonify
 
 # 配置日志
@@ -16,6 +17,8 @@ performance_bp = Blueprint('performance_bp', __name__)
 
 # 全局变量，用于存储SocketIO实例
 socketio = None
+# 全局字典，用于存储正在运行的评估任务 {task_id: process}
+evaluation_tasks = {}
 
 def create_performance_blueprint(sio):
     """
@@ -25,10 +28,11 @@ def create_performance_blueprint(sio):
     socketio = sio
     return performance_bp
 
-def run_evaluation_task(command, work_dir):
+def run_evaluation_task(command, work_dir, task_id):
     """在后台线程中运行评估任务并流式传输日志"""
+    process = None
     try:
-        logger.info(f"Executing command: {' '.join(command)} in {work_dir}")
+        logger.info(f"Executing command: {' '.join(command)} in {work_dir} for task {task_id}")
         process = subprocess.Popen(
             command,
             cwd=work_dir,
@@ -38,9 +42,10 @@ def run_evaluation_task(command, work_dir):
             encoding='utf-8',
             bufsize=1
         )
+        evaluation_tasks[task_id] = process
 
         # 发送开始消息
-        socketio.emit('evaluation', {'log': '评估任务已启动...'})
+        socketio.emit('evaluation', {'log': f'评估任务 {task_id} 已启动...'})
         socketio.emit('evaluation', {'log': f"工作目录: {work_dir}"})
         socketio.emit('evaluation', {'log': f"执行命令: {' '.join(command)}"})
 
@@ -65,9 +70,13 @@ def run_evaluation_task(command, work_dir):
             socketio.emit('evaluation', {'log': error_msg})
 
     except Exception as e:
-        error_msg = f"执行评估任务时发生异常: {str(e)}"
+        error_msg = f"执行评估任务 {task_id} 时发生异常: {str(e)}"
         logger.error(error_msg)
         socketio.emit('evaluation', {'log': error_msg})
+    finally:
+        # 任务结束或异常时，从字典中移除
+        if task_id in evaluation_tasks:
+            del evaluation_tasks[task_id]
 
 
 @performance_bp.route('/api/performance/evaluate', methods=['POST'])
@@ -121,8 +130,9 @@ def evaluate_performance():
         if not command:
             return jsonify({'status': 'error', 'message': '无法根据模型路径确定评估命令'}), 400
 
+        task_id = str(uuid.uuid4())
         # 在后台线程中运行命令
-        thread = threading.Thread(target=run_evaluation_task, args=(command, work_dir))
+        thread = threading.Thread(target=run_evaluation_task, args=(command, work_dir, task_id))
         thread.daemon = True
         thread.start()
 
@@ -131,10 +141,34 @@ def evaluate_performance():
             'message': '性能评估任务已启动，请通过WebSocket查看日志',
             'data': {
                 'model_path': model_path,
-                'command': ' '.join(command)
+                'command': ' '.join(command),
+                'task_id': task_id
             }
         })
 
     except Exception as e:
         logger.error(f"性能评估接口异常: {str(e)}")
         return jsonify({'status': 'error', 'message': f'性能评估失败: {str(e)}'}), 500
+
+@performance_bp.route('/api/performance/stop', methods=['POST'])
+def stop_evaluation():
+    """停止指定的评估任务"""
+    data = request.get_json()
+    task_id = data.get('task_id')
+    if not task_id:
+        return jsonify({'status': 'error', 'message': '缺少 task_id'}), 400
+
+    process = evaluation_tasks.get(task_id)
+    if not process:
+        return jsonify({'status': 'error', 'message': '任务未找到或已结束'}), 404
+
+    try:
+        process.kill()  # 发送 SIGKILL 信号，等同于 kill -9
+        logger.info(f"评估任务 {task_id} 已被强制停止。")
+        # 在 run_evaluation_task 的 finally 块中会自动清理字典
+        # 此处可以额外发送一个停止消息
+        socketio.emit('evaluation', {'log': f'评估任务 {task_id} 已被用户手动停止。'})
+        return jsonify({'status': 'success', 'message': f'任务 {task_id} 已成功停止。'})
+    except Exception as e:
+        logger.error(f"停止任务 {task_id} 时发生错误: {str(e)}")
+        return jsonify({'status': 'error', 'message': f'停止任务失败: {str(e)}'}), 500

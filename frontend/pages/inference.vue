@@ -219,6 +219,7 @@ const datasets = ref([
   { id: 'pascal', name: 'PASCAL-Context', samples: 5105 },
 ])
 const evaluationTerminal = ref(null)
+const currentEvalTaskId = ref(null)
 
 // WebSocket for evaluation
 const { connect: connectEvalWs, on: onEval, disconnect: disconnectEvalWs } = useWebSocket({
@@ -344,19 +345,45 @@ const startEvaluation = async () => {
       }
     });
 
-    await modelsApi.startEvaluation(selectedEvalModel.value, selectedDataset.value)
-    ElMessage.success('性能评估任务已启动')
+    const response = await modelsApi.startEvaluation(selectedEvalModel.value, selectedDataset.value)
+    if (response.data && response.data.task_id) {
+      currentEvalTaskId.value = response.data.task_id;
+      ElMessage.success(`性能评估任务 ${currentEvalTaskId.value} 已启动`)
+    } else {
+      ElMessage.success('性能评估任务已启动')
+    }
   } catch (error) {
     console.error('性能评估失败:', error)
     ElMessage.error('性能评估失败，请查看控制台获取更多信息。')
     evaluationTerminal.value?.writeln(`错误: ${error.message || '未知错误'}`);
+    evaluating.value = false; // Stop loading on error
   }
 }
 
-const stopEvaluation = () => {
-  evaluating.value = false;
-  disconnectEvalWs();
-  ElMessage.info('评估已手动停止。');
+const stopEvaluation = async () => {
+  if (!currentEvalTaskId.value) {
+    ElMessage.warning('没有正在运行的评估任务可停止。');
+    // Fallback for safety
+    evaluating.value = false;
+    disconnectEvalWs();
+    return;
+  }
+  try {
+    await modelsApi.stopEvaluation(currentEvalTaskId.value);
+    ElMessage.success(`请求停止任务 ${currentEvalTaskId.value} 已发送。`);
+    // The backend will send a final message, and the frontend will react to it.
+    // We can also force-stop here.
+    evaluating.value = false;
+    disconnectEvalWs();
+  } catch (error) {
+    console.error('停止评估任务失败:', error);
+    ElMessage.error('停止评估任务失败，请查看控制台。');
+    // Force stop UI loading state anyway
+    evaluating.value = false;
+    disconnectEvalWs();
+  } finally {
+    currentEvalTaskId.value = null;
+  }
 }
 
 const getSelectedDatasetName = (datasetId) => {

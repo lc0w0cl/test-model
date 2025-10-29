@@ -86,7 +86,10 @@ def test(args, all_clients):
     # log results
     if args.evaluate:
         print(test_results)
-        results_file = os.path.join(args.results_dir, args.exp, 'test_results.txt')
+        if args.exp:
+            results_file = os.path.join(args.results_dir, args.exp, 'test_results.txt')
+        else:
+            results_file = os.path.join(args.results_dir, 'test_results.txt')
         with open(results_file, 'w') as f:
             f.write(str(test_results))
 
@@ -131,16 +134,24 @@ def get_clients(client_configs, model_config):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--exp', type=str, required=True, help='experiment name')
+    parser.add_argument('--exp', type=str, help='experiment name')
     parser.add_argument('--results_dir', type=str, required=True, help='Directory of results')
     parser.add_argument('--evaluate', action='store_true', help='Whether to evaluate all clients')
     parser.add_argument('--save', action='store_true', help='Whether to save predictions')
     parser.add_argument('--gpu_id', type=int, default=0, help='GPU id')
     parser.add_argument('--ckpt_path', type=str, default=None, help='Direct path to the checkpoint file (.pth)')
+    parser.add_argument('--config_path', type=str, default=None, help='Path to the config.yml file')
 
     args = parser.parse_args()
 
-    with open(os.path.join(args.results_dir, args.exp, 'config.yml'), 'r') as stream:
+    if args.config_path:
+        config_file = args.config_path
+    else:
+        if not args.exp:
+            raise ValueError("Either --config_path or --exp must be provided.")
+        config_file = os.path.join(args.results_dir, args.exp, 'config.yml')
+
+    with open(config_file, 'r') as stream:
         exp_config = yaml.safe_load(stream)
 
     # Set gpu

@@ -130,7 +130,10 @@ def create_pred_dir(results_dir, exp_name, all_nets):
     :return: Path of checkpoint directory and prediction dictionary
     """
 
-    exp_dir = os.path.join(results_dir, exp_name)
+    if exp_name:
+        exp_dir = os.path.join(results_dir, exp_name)
+    else:
+        exp_dir = results_dir
     checkpoint_dir = os.path.join(exp_dir, 'checkpoints')
     pred_dir = os.path.join(exp_dir, 'predictions')
     create_dir(pred_dir)

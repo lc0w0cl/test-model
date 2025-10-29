@@ -100,7 +100,7 @@ class CompressionService:
 
                 abs_model_save_path = os.path.abspath(MODEL_SAVE_PATH)
                 train_prune_command = [sys.executable, '-u', 'train_prune.py', '--ratio', str(compression_rate), '--method', compression_type, '--dest', abs_model_save_path]
-                work_dir_train = '/home/bd/data/LJK/CUT_bak'
+                work_dir_train = '/home/bd/data/LJK/Sub-CUT/CUT'
                 process2 = subprocess.Popen(train_prune_command, cwd=work_dir_train, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', bufsize=1)
                 self.compression_tasks[task_id] = process2
 

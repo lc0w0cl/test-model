@@ -1,7 +1,7 @@
 <template>
   <div class="terminal-wrapper">
     <div class="terminal-header">
-      <span class="terminal-title">压缩进度日志</span>
+      <span class="terminal-title">{{ title }}</span>
       <el-button size="small" @click="clearTerminal">清空</el-button>
     </div>
     <div ref="terminalContainer" class="terminal-container"></div>
@@ -9,10 +9,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, defineProps } from 'vue'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
+
+const props = defineProps({
+  title: {
+    type: String,
+    default: '日志终端'
+  }
+})
 
 // 终端实例
 const terminalContainer = ref(null)
@@ -105,11 +112,18 @@ const handleResize = () => {
   }
 }
 
+const fit = () => {
+  if (fitAddon) {
+    fitAddon.fit()
+  }
+}
+
 // 暴露方法给父组件
 defineExpose({
   write,
   writeln,
-  clear: clearTerminal
+  clear: clearTerminal,
+  fit
 })
 
 onMounted(() => {

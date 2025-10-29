@@ -8,8 +8,8 @@
       </el-button>
     </div>
 
-    <el-tabs type="border-card">
-      <el-tab-pane label="模型推理">
+    <el-tabs type="border-card" @tab-change="handleTabChange">
+      <el-tab-pane label="模型推理" name="inference">
         <div class="unified-inference">
           <el-row :gutter="20">
             <!-- 左侧输入区域 -->
@@ -105,7 +105,7 @@
         </div>
       </el-tab-pane>
 
-      <el-tab-pane label="性能评估">
+      <el-tab-pane label="性能评估" name="evaluation">
         <div class="performance-evaluation">
           <el-row :gutter="20">
             <el-col :span="8">
@@ -171,7 +171,7 @@
               </el-form>
             </el-col>
             <el-col :span="16">
-              <Terminal ref="evaluationTerminal" />
+              <Terminal ref="evaluationTerminal" title="性能评估日志" />
             </el-col>
           </el-row>
         </div>
@@ -181,7 +181,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { Plus, Refresh, Picture } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import Terminal from '~/components/Terminal.vue'
@@ -220,6 +220,14 @@ const datasets = ref([
 ])
 const evaluationTerminal = ref(null)
 const currentEvalTaskId = ref(null)
+
+const handleTabChange = (paneName) => {
+  if (paneName === 'evaluation') {
+    nextTick(() => {
+      evaluationTerminal.value?.fit()
+    })
+  }
+}
 
 // WebSocket for evaluation
 const { connect: connectEvalWs, on: onEval, disconnect: disconnectEvalWs } = useWebSocket({

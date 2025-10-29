@@ -136,6 +136,7 @@ if __name__ == '__main__':
     parser.add_argument('--evaluate', action='store_true', help='Whether to evaluate all clients')
     parser.add_argument('--save', action='store_true', help='Whether to save predictions')
     parser.add_argument('--gpu_id', type=int, default=0, help='GPU id')
+    parser.add_argument('--ckpt_path', type=str, default=None, help='Direct path to the checkpoint file (.pth)')
 
     args = parser.parse_args()
 
@@ -160,7 +161,11 @@ if __name__ == '__main__':
     args.checkpoint_dir, args.pred_dir = create_pred_dir(args.results_dir, args.exp, all_clients)
 
     # Load model from checkpoint
-    checkpoint_file = os.path.join(args.checkpoint_dir, 'checkpoint.pth')
+    if args.ckpt_path:
+        checkpoint_file = args.ckpt_path
+    else:
+        checkpoint_file = os.path.join(args.checkpoint_dir, 'checkpoint.pth')
+
     if not os.path.exists(checkpoint_file):
         raise ValueError('Checkpoint %s not found!' % (checkpoint_file))
 

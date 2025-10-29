@@ -1,1 +1,1 @@
-{'0_edge_loss': '0.05478', '1_edge_loss': '0.05408'}
+{'0_edge_loss': '0.05478', '1_edge_loss': '0.05408', '2_normals_mErr': '122.15421'}

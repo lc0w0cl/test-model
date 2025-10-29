@@ -109,9 +109,11 @@
               placeholder="请选择数据集"
               :disabled="isDisabled"
             >
-              <el-option label="cityscapes" value="cityscapes" />
+              <!-- <el-option label="cityscapes" value="cityscapes" />
               <el-option label="nyuv2_3" value="nyuv2_3" />
-              <el-option label="taskonomy" value="taskonomy" />
+              <el-option label="taskonomy" value="taskonomy" /> -->
+              <el-option label="pascalcontext" value="pascalcontext"/>
+              <el-option label="nyud" value="nyud"/>
             </el-select>
           </el-form-item>
 

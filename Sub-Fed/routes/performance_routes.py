@@ -104,17 +104,22 @@ def evaluate_performance():
 
         # Case 1: Federated Learning Model
         if model_path.endswith('checkpoints/checkpoint.pth'):
-            path_parts = model_path.split('/')
-            if len(path_parts) >= 4 and path_parts[-3] in ['federated', 'workflow']:
-                exp_name = path_parts[-3]
+            try:
+                # More robustly find the experiment name, which is the parent directory of 'checkpoints'
+                exp_dir = os.path.dirname(os.path.dirname(model_path))
+                exp_name = os.path.basename(exp_dir)
+                
+                if not exp_name:
+                    raise ValueError("Experiment name is empty.")
+
                 command = [
                     'python', 'test.py',
                     '--exp', exp_name,
                     '--results_dir', results_dir,
                     '--evaluate', '--save'
                 ]
-            else:
-                return jsonify({'status': 'error', 'message': f'无法从路径中提取有效的exp名称: {model_path}'}), 400
+            except (IndexError, ValueError) as e:
+                return jsonify({'status': 'error', 'message': f'无法从路径中提取有效的exp名称: {model_path}. Error: {e}'}), 400
 
         # Case 2: Compressed Model
         else:

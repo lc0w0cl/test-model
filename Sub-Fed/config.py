@@ -30,7 +30,7 @@ DEFAULT_GPU_ID = 1
 
 
 # 是否开启压缩测试模式
-COMPRESSION_TEST_MODE = True
+COMPRESSION_TEST_MODE = False
 
 # 是否开启联邦学习测试模式
 FEDERATION_TEST_MODE = False

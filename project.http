@@ -25,6 +25,16 @@ GET http://localhost:5002/api/inference/random-images
 GET http://localhost:5002/api/inference/images/0001.png
 
 
+
+### 性能评估
+POST http://localhost:5002/api/performance/evaluate
+Content-Type: application/json
+
+{
+  "model_path": "/home/bd/data/LJK/save_model/cityscapes/best_cityscapes_prune_pt_10.pth",
+  "dataset": "test"
+}
+
 #------------------------------------------------------------联邦学习相关接口------------------------------------------------------------
 
 ### 获取参与者列表

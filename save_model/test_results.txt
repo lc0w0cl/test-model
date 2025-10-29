@@ -1,1 +1,1 @@
-{'0_normals_mErr': '55.02844', '1_semseg_mIoU': '0.55458'}
+{'0_semseg_mIoU': '0.11035'}

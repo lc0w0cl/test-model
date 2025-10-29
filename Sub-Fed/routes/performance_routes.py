@@ -2,14 +2,73 @@
 性能评估路由 - 处理模型性能评估相关的HTTP请求
 """
 
-from flask import Blueprint, request, jsonify
 import logging
+import os
+import subprocess
+import threading
+from flask import Blueprint, request, jsonify
 
 # 配置日志
 logger = logging.getLogger(__name__)
 
 # 创建 Blueprint
 performance_bp = Blueprint('performance_bp', __name__)
+
+# 全局变量，用于存储SocketIO实例
+socketio = None
+
+def create_performance_blueprint(sio):
+    """
+    创建并配置性能评估蓝图的工厂函数
+    """
+    global socketio
+    socketio = sio
+    return performance_bp
+
+def run_evaluation_task(command, work_dir):
+    """在后台线程中运行评估任务并流式传输日志"""
+    try:
+        logger.info(f"Executing command: {' '.join(command)} in {work_dir}")
+        process = subprocess.Popen(
+            command,
+            cwd=work_dir,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding='utf-8',
+            bufsize=1
+        )
+
+        # 发送开始消息
+        socketio.emit('evaluation', {'log': '评估任务已启动...'})
+        socketio.emit('evaluation', {'log': f"工作目录: {work_dir}"})
+        socketio.emit('evaluation', {'log': f"执行命令: {' '.join(command)}"})
+
+        # 实时读取输出
+        while True:
+            line = process.stdout.readline()
+            if not line:
+                break
+            log_line = line.strip()
+            logger.info(f"Evaluation log: {log_line}")
+            # 通过 WebSocket 发送日志
+            socketio.emit('evaluation', {'log': log_line})
+
+        process.wait()
+        
+        if process.returncode == 0:
+            logger.info("评估任务成功完成。")
+            socketio.emit('evaluation', {'log': '评估任务成功完成。'})
+        else:
+            error_msg = f"评估任务失败，退出代码: {process.returncode}"
+            logger.error(error_msg)
+            socketio.emit('evaluation', {'log': error_msg})
+
+    except Exception as e:
+        error_msg = f"执行评估任务时发生异常: {str(e)}"
+        logger.error(error_msg)
+        socketio.emit('evaluation', {'log': error_msg})
+
 
 @performance_bp.route('/api/performance/evaluate', methods=['POST'])
 def evaluate_performance():
@@ -20,36 +79,62 @@ def evaluate_performance():
     try:
         data = request.get_json()
         if not data:
-            return jsonify({
-                'status': 'error',
-                'message': '请求体为空或非JSON格式'
-            }), 400
+            return jsonify({'status': 'error', 'message': '请求体为空或非JSON格式'}), 400
 
         model_path = data.get('model_path')
-        dataset = data.get('dataset')
+        dataset = data.get('dataset') # dataset is not used for now
 
-        if not model_path or not dataset:
-            return jsonify({
-                'status': 'error',
-                'message': '缺少必需参数: model_path 和 dataset'
-            }), 400
+        if not model_path:
+            return jsonify({'status': 'error', 'message': '缺少必需参数: model_path'}), 400
 
-        logger.info(f"接收到性能评估请求: model_path={model_path}, dataset={dataset}")
+        logger.info(f"接收到性能评估请求: model_path={model_path}")
 
-        # TODO: 在这里实现性能评估的逻辑
+        command = []
+        work_dir = '/home/bd/data/LJK/Sub-Fed/FedHCA2'
+        results_dir = '/home/bd/data/LJK/save_model'
+
+        # Case 1: Federated Learning Model
+        if model_path.endswith('checkpoints/checkpoint.pth'):
+            path_parts = model_path.split('/')
+            if len(path_parts) >= 4 and path_parts[-3] in ['federated', 'workflow']:
+                exp_name = path_parts[-3]
+                command = [
+                    'python', 'test.py',
+                    '--exp', exp_name,
+                    '--results_dir', results_dir,
+                    '--evaluate', '--save'
+                ]
+            else:
+                return jsonify({'status': 'error', 'message': f'无法从路径中提取有效的exp名称: {model_path}'}), 400
+
+        # Case 2: Compressed Model
+        else:
+            config_path = '/home/bd/data/LJK/save_model/config.yml'
+            command = [
+                'python', 'test.py',
+                '--ckpt_path', model_path,
+                '--results_dir', results_dir,
+                '--config_path', config_path,
+                '--evaluate', '--save'
+            ]
+
+        if not command:
+            return jsonify({'status': 'error', 'message': '无法根据模型路径确定评估命令'}), 400
+
+        # 在后台线程中运行命令
+        thread = threading.Thread(target=run_evaluation_task, args=(command, work_dir))
+        thread.daemon = True
+        thread.start()
 
         return jsonify({
             'status': 'success',
-            'message': '性能评估请求已收到，功能正在开发中',
+            'message': '性能评估任务已启动，请通过WebSocket查看日志',
             'data': {
                 'model_path': model_path,
-                'dataset': dataset
+                'command': ' '.join(command)
             }
         })
 
     except Exception as e:
         logger.error(f"性能评估接口异常: {str(e)}")
-        return jsonify({
-            'status': 'error',
-            'message': f'性能评估失败: {str(e)}'
-        }), 500
+        return jsonify({'status': 'error', 'message': f'性能评估失败: {str(e)}'}), 500

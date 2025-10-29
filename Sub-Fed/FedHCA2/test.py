@@ -9,6 +9,26 @@ from datasets.custom_dataset import get_dataloader, get_dataset
 from evaluation.evaluate_utils import PerformanceMeter, predict
 from models.build_models import build_model
 from utils import create_pred_dir, get_mt_config, get_output, get_st_config, to_cuda
+from collections import OrderedDict
+
+
+def load_model_checkpoint(model, ckpt):
+    # Unwrap the state dict if necessary
+    if isinstance(ckpt, dict) and 'model' in ckpt:
+        state_dict = ckpt['model']
+    elif isinstance(ckpt, dict) and 'state_dict' in ckpt:
+        state_dict = ckpt['state_dict']
+    else:
+        state_dict = ckpt
+
+    # Remove 'module.' prefix from DDP models
+    new_state_dict = OrderedDict()
+    for k, v in state_dict.items():
+        name = k[7:] if k.startswith('module.') else k
+        new_state_dict[name] = v
+    
+    # Load the state dict, ignoring non-matching keys
+    model.load_state_dict(new_state_dict, strict=False)
 
 
 def eval_metric(idx, dataname, tasks, test_dl, model, evaluate, save, pred_dir, **args):
@@ -145,7 +165,12 @@ if __name__ == '__main__':
         raise ValueError('Checkpoint %s not found!' % (checkpoint_file))
 
     checkpoint = torch.load(checkpoint_file, map_location='cpu')
-    for idx in range(len(all_clients)):
-        all_clients[idx]['model'].load_state_dict(checkpoint[idx])
+    if len(all_clients) == 1 and 0 not in checkpoint.keys():
+        # Single client, and checkpoint is not a dict with client indices
+        load_model_checkpoint(all_clients[0]['model'], checkpoint)
+    else:
+        # Multi-client checkpoint
+        for idx in range(len(all_clients)):
+            load_model_checkpoint(all_clients[idx]['model'], checkpoint[idx])
 
     test(args, all_clients)

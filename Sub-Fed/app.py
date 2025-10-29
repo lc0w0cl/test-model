@@ -11,6 +11,7 @@ from routes.inference_routes import inference_bp
 from routes.model_routes import model_bp
 from routes.compression_routes import create_compression_blueprint
 from routes.federated_learning_routes import create_federated_learning_blueprint
+from routes.performance_routes import performance_bp
 
 
 federated_learning_service: FederatedLearningService = FederatedLearningService()
@@ -38,6 +39,7 @@ app.register_blueprint(inference_bp)
 app.register_blueprint(model_bp)
 app.register_blueprint(create_compression_blueprint(model_compression_service))
 app.register_blueprint(create_federated_learning_blueprint(federated_learning_service))
+app.register_blueprint(performance_bp)
 
 # 存储连接的客户端
 connected_clients = {}

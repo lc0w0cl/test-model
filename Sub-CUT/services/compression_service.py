@@ -6,6 +6,7 @@ import os
 import threading
 import subprocess
 import sys
+import uuid
 from datetime import datetime
 from config import MODEL_SAVE_PATH
 
@@ -16,6 +17,7 @@ class CompressionService:
         self._status = 'idle'
         self._status_lock = threading.Lock()  # 线程安全锁
         self._current_task_info = None  # 当前任务信息
+        self.compression_tasks = {}  # 存储正在运行的压缩任务 {task_id: process}
     
 
     
@@ -58,62 +60,36 @@ class CompressionService:
             self._status = status
             self._current_task_info = task_info
     
-    def compress_model(self, model_id,compression_rate, compression_type='prune_pt', websocket_service=None):
-        """
-        异步压缩模型
-        
-        Args:
-            websocket_service: WebSocket服务实例，用于发送进度消息
-            
-        Returns:
-            dict: 立即返回任务启动状态
-                {
-                    'status': 'success',
-                    'message': '模型压缩任务已启动，请通过WebSocket监控进度',
-                    'task_id': str  # 任务ID（可选）
-                }
-        """
-        
-        # 检查是否可以开始新任务
+    def compress_model(self, model_id, compression_rate, compression_type='prune_pt', websocket_service=None):
         with self._status_lock:
             if self._status == 'running':
-                return {
-                    'status': 'error',
-                    'message': '已有压缩任务正在运行中，请等待完成后再试'
-                }
+                return {'status': 'error', 'message': '已有压缩任务正在运行中，请等待完成后再试'}
+
+        task_id = str(uuid.uuid4())
         
-        def run_compression():
-            """在后台线程中执行压缩任务"""
+        def run_compression(task_id):
+            process1 = None
+            process2 = None
             try:
-                self._set_status('running', {'start_time': datetime.now().isoformat(), 'phase': 'starting'})
+                self._set_status('running', {'start_time': datetime.now().isoformat(), 'phase': 'starting', 'task_id': task_id})
                 if websocket_service:
-                    websocket_service.send_system_message("开始模型压缩任务...", level='info')
+                    websocket_service.send_system_message(f"开始模型压缩任务 (ID: {task_id})...", level='info')
 
                 # --- 运行 create_pruning.py ---
                 self._set_status('running', {'phase': 'creating_pruning'})
                 if websocket_service:
                     websocket_service.send_system_message("正在创建剪枝配置...", level='info')
                 
-                create_pruning_command = [
-                    sys.executable, '-u', 'create_pruning.py',
-                    '--ratio', str(compression_rate),
-                    '--method', compression_type
-                ]
+                create_pruning_command = [sys.executable, '-u', 'create_pruning.py', '--ratio', str(compression_rate), '--method', compression_type]
                 work_dir_create = '/home/bd/data/LJK/Sub-CUT/CUT'
-                process = subprocess.Popen(
-                    create_pruning_command,
-                    cwd=work_dir_create,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    encoding='utf-8',
-                    bufsize=1
-                )
-                for line in iter(process.stdout.readline, ''):
+                process1 = subprocess.Popen(create_pruning_command, cwd=work_dir_create, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', bufsize=1)
+                self.compression_tasks[task_id] = process1
+
+                for line in iter(process1.stdout.readline, ''):
                     if websocket_service:
                         websocket_service.send_system_message(line.strip(), level='info')
-                process.stdout.close()
-                return_code = process.wait()
+                process1.stdout.close()
+                return_code = process1.wait()
                 if return_code != 0:
                     raise subprocess.CalledProcessError(return_code, create_pruning_command)
 
@@ -123,30 +99,19 @@ class CompressionService:
                     websocket_service.send_system_message("正在进行剪枝训练...", level='info')
 
                 abs_model_save_path = os.path.abspath(MODEL_SAVE_PATH)
-                train_prune_command = [
-                    sys.executable, '-u', 'train_prune.py',
-                    '--ratio', str(compression_rate),
-                    '--method', compression_type,
-                    '--dest', abs_model_save_path
-                ]
+                train_prune_command = [sys.executable, '-u', 'train_prune.py', '--ratio', str(compression_rate), '--method', compression_type, '--dest', abs_model_save_path]
                 work_dir_train = '/home/bd/data/LJK/CUT_bak'
-                process = subprocess.Popen(
-                    train_prune_command,
-                    cwd=work_dir_train,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    encoding='utf-8',
-                    bufsize=1
-                )
+                process2 = subprocess.Popen(train_prune_command, cwd=work_dir_train, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', bufsize=1)
+                self.compression_tasks[task_id] = process2
+
                 log_path = f"logs/cityscapes/cityscapes_{compression_type}_{compression_rate}.txt"
                 full_log_path = os.path.join(work_dir_train, log_path)
 
-                for line in iter(process.stdout.readline, ''):
+                for line in iter(process2.stdout.readline, ''):
                     if websocket_service:
                         websocket_service.send_system_message(line.strip(), level='info')
-                process.stdout.close()
-                return_code = process.wait()
+                process2.stdout.close()
+                return_code = process2.wait()
                 if return_code != 0:
                     raise subprocess.CalledProcessError(return_code, train_prune_command)
 
@@ -154,8 +119,6 @@ class CompressionService:
                 self._set_status('completed', {'end_time': datetime.now().isoformat(), 'phase': 'completed'})
                 if websocket_service:
                     websocket_service.send_system_message("模型压缩任务完成！", level='success')
-                    
-                    # 读取并发送日志
                     if os.path.exists(full_log_path):
                         with open(full_log_path, 'r', encoding='utf-8') as f:
                             log_content = f.read()
@@ -165,28 +128,47 @@ class CompressionService:
                         websocket_service.send_system_message(f"警告: 未找到日志文件 {full_log_path}", level='warning')
 
             except (subprocess.CalledProcessError, Exception) as e:
-                # 设置状态为错误
-                self._set_status('error', {
-                    'start_time': datetime.now().isoformat(),
-                    'end_time': datetime.now().isoformat(),
-                    'phase': 'error',
-                    'error': str(e)
-                })
-                
+                self._set_status('error', {'error': str(e)})
                 if websocket_service:
-                    websocket_service.send_system_message(
-                        f"模型压缩过程出错: {str(e)}", 
-                        level='error'
-                    )
-                raise e
+                    websocket_service.send_system_message(f"模型压缩过程出错: {str(e)}", level='error')
+            finally:
+                if task_id in self.compression_tasks:
+                    del self.compression_tasks[task_id]
+                self._set_status('idle')
+
+        threading.Thread(target=run_compression, args=(task_id,), daemon=True).start()
         
-        # 在后台线程中运行压缩任务
-        threading.Thread(target=run_compression, daemon=True).start()
-        
-        # 立即返回成功状态
         return {
             'status': 'success',
-            'message': '模型压缩任务已启动，请通过WebSocket监控进度'
+            'message': '模型压缩任务已启动，请通过WebSocket监控进度',
+            'task_id': task_id
         }
+    
+    def stop_compression(self):
+        """停止当前正在运行的压缩任务"""
+        if not self.compression_tasks:
+            self._set_status('idle') # 确保状态一致性
+            return {'status': 'error', 'message': '没有正在运行的压缩任务'}
+
+        # 由于一次只运行一个任务，我们可以获取字典中的第一个任务
+        task_id = list(self.compression_tasks.keys())[0]
+        process = self.compression_tasks.get(task_id)
+
+        if not process:
+            # 以防万一字典状态不一致
+            self._set_status('idle')
+            return {'status': 'error', 'message': '任务进程未找到，但任务记录存在'}
+
+        try:
+            process.kill()  # 使用 kill -9 强制终止
+            del self.compression_tasks[task_id]
+            self._set_status('idle')  # 重置状态
+            return {'status': 'success', 'message': f'任务 {task_id} 已被强制停止。'}
+        except Exception as e:
+            # 即使发生异常，也尝试清理状态
+            if task_id in self.compression_tasks:
+                del self.compression_tasks[task_id]
+            self._set_status('idle')
+            return {'status': 'error', 'message': f'停止任务 {task_id} 时发生错误: {str(e)}'}
 
      

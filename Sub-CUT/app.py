@@ -106,6 +106,15 @@ def compress_model():
             'message': f'模型压缩失败: {str(e)}'
         }), 500
 
+# 停止压缩任务接口
+@app.route('/api/compression/stop', methods=['POST'])
+def stop_compression_task():
+    """停止当前正在运行的压缩任务"""
+    try:
+        result = compression_service.stop_compression()
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': f'停止任务失败: {str(e)}'}), 500
 
 if __name__ == '__main__':
     # 使用WebSocket服务运行应用，确保不影响主线程

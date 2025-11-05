@@ -36,15 +36,18 @@
         </el-menu>
       </el-aside>
       <el-container>
-        <!-- <el-header style="height: 60px;">
+        <el-header style="height: 60px;">
           <div class="header-content">
             <h2>大模型推理平台</h2>
             <div class="user-info">
-              <el-avatar :size="32" src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png" />
-              <span class="username">用户名</span>
+              <el-avatar :size="32" icon="UserFilled" />
+              <span class="username">{{ username }}</span>
+              <el-button type="danger" size="small" @click="handleLogout">
+                退出登录
+              </el-button>
             </div>
           </div>
-        </el-header> -->
+        </el-header>
         <el-main>
           <div :key="route.path">
             <slot />
@@ -57,17 +60,54 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessageBox, ElMessage } from 'element-plus'
 import { Document, Setting, House, Folder, Connection } from '@element-plus/icons-vue'
 
 const route = useRoute()
+const router = useRouter()
 const isCollapse = ref(false)
+const username = ref('admin')
 
 // 根据当前路径设置活跃菜单项
 const activeMenu = computed(() => {
   return route.path
 })
+
+// 获取用户名
+onMounted(() => {
+  if (process.client) {
+    username.value = localStorage.getItem('username') || 'admin'
+  }
+})
+
+// 退出登录
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm(
+      '确定要退出登录吗？',
+      '退出确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    
+    // 清除登录状态
+    localStorage.removeItem('isLoggedIn')
+    localStorage.removeItem('username')
+    localStorage.removeItem('loginTime')
+    
+    ElMessage.success('已退出登录')
+    
+    // 跳转到登录页
+    router.push('/login')
+  } catch (error) {
+    // 用户取消退出
+  }
+}
 </script>
 
 <style scoped>

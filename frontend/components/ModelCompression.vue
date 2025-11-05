@@ -25,7 +25,7 @@
           </el-form-item>
 
           <!-- 模型选择 -->
-          <el-form-item label="选择模型" required>
+          <el-form-item label="选择模型" required v-if="props.source!='workflow'">
             <el-select
               v-model="compressionForm.selectedModel"
               placeholder="请选择要压缩的模型"
@@ -80,6 +80,27 @@
             </el-select>
           </el-form-item>
           
+          <!-- 压缩规模选择 (仅工作流模式) -->
+          <el-form-item label="压缩规模" v-if="props.source === 'workflow'">
+            <el-radio-group
+              v-model="compressionForm.compressionScale"
+              :disabled="isDisabled"
+              @change="handleCompressionScaleChange"
+            >
+              <el-radio-button value="small">小</el-radio-button>
+              <el-radio-button value="medium">中</el-radio-button>
+              <el-radio-button value="large">大</el-radio-button>
+            </el-radio-group>
+            <div class="compression-hint">
+              <el-alert
+                title="小规模对应10%压缩率，中规模对应30%压缩率，大规模对应50%压缩率"
+                type="info"
+                :closable="false"
+                show-icon
+              />
+            </div>
+          </el-form-item>
+
           <!-- 压缩率选择 -->
           <el-form-item label="压缩率">
             <el-radio-group 
@@ -216,6 +237,7 @@ const compressionForm = reactive({
   selectedModel: null,
   algorithm: 'prune_pt',
   compressionRate: '30',
+  compressionScale: 'medium', // 默认中规模
   dataset: 'cityscapes',
   batchSize: 32,
   precision: 'fp16'
@@ -477,6 +499,17 @@ const completeCompression = () => {
   compressionStatus.inProgress = false
   cleanupWebSocketListener()
   emit('compression-completed', { newModelName })
+}
+
+const handleCompressionScaleChange = (scale) => {
+  // 根据压缩规模自动设置压缩率
+  const scaleMap = {
+    'small': '10',
+    'medium': '30',
+    'large': '50'
+  }
+  compressionForm.compressionRate = scaleMap[scale] || '30'
+  ElMessage.success(`已选择${scale === 'small' ? '小' : scale === 'medium' ? '中' : '大'}规模，压缩率自动设置为${scaleMap[scale]}%`)
 }
 
 const handleModelChange = (modelId) => {

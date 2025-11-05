@@ -12,10 +12,24 @@ ST_Datasets:
   nworkers: 4
   optimizer: adamw
   task_dict:
-    depth: 0
+    depth: 1
     edge: 1
     normals: 1
-    semseg: 0
+    semseg: 1
+  tr_batch: 32
+  val_batch: 4
+  warmup_epochs: 1
+  weight_decay: 0.0001
+- dataname: nyud
+  local_epochs: 2
+  lr: 0.0001
+  nworkers: 4
+  optimizer: adamw
+  task_dict:
+    depth: 1
+    edge: 1
+    normals: 1
+    semseg: 1
   tr_batch: 32
   val_batch: 4
   warmup_epochs: 1

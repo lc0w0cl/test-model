@@ -1,4 +1,4 @@
-PASCAL_OUT_CHANNELS = {'semseg': 21, 'human_parts': 7, 'normals': 3, 'edge': 1, 'sal': 2}
+PASCAL_OUT_CHANNELS = {'semseg': 21, 'human_parts': 7, 'normals': 3, 'edge': 1, 'sal': 2, 'depth': 1}
 
 NYUD_OUT_CHANNELS = {'semseg': 40, 'normals': 3, 'edge': 1, 'depth': 1}
 

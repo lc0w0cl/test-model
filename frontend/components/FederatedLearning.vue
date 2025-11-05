@@ -106,7 +106,7 @@
     >
       <el-form :model="currentNode" label-width="120px">
         <el-form-item label="数据集">
-          <el-select v-model="currentNode.dataset" placeholder="请选择数据集">
+          <el-select v-model="currentNode.dataset" placeholder="请选择数据集" @change="handleDatasetChange">
             <el-option label="pascalcontext" value="pascalcontext" />
             <el-option label="nyud" value="nyud"  />
           </el-select>
@@ -115,7 +115,7 @@
           <el-select v-model="currentNode.taskType" placeholder="请选择任务类型">
             <el-option label="语义分割" value="semseg" />
             <el-option label="边缘检测" value="edge" />
-            <el-option label="深度估计" value="depth" />
+            <el-option label="深度估计" value="depth" :disabled="currentNode.dataset === 'pascalcontext'" />
             <el-option label="法向量估计" value="normals" />
           </el-select>
         </el-form-item>
@@ -293,6 +293,15 @@ const getTaskLabel = (task) => {
     'recognition': '识别'
   }
   return taskMap[task] || task
+}
+
+// 处理数据集变化
+const handleDatasetChange = (dataset) => {
+  // 如果选择了pascalcontext且当前任务类型是depth，自动切换到semseg
+  if (dataset === 'pascalcontext' && currentNode.value.taskType === 'depth') {
+    currentNode.value.taskType = 'semseg'
+    ElMessage.info('pascalcontext数据集不支持深度估计，已自动切换为语义分割')
+  }
 }
 
 // 添加节点

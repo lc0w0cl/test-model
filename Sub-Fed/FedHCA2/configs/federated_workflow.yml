@@ -34,3 +34,17 @@ ST_Datasets:
   val_batch: 4
   warmup_epochs: 1
   weight_decay: 0.0001
+- dataname: cityscapes
+  local_epochs: 2
+  lr: 0.0001
+  nworkers: 4
+  optimizer: adamw
+  task_dict:
+    depth: 1
+    edge: 0
+    normals: 0
+    semseg: 0
+  tr_batch: 32
+  val_batch: 4
+  warmup_epochs: 1
+  weight_decay: 0.0001

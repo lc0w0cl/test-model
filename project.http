@@ -9,7 +9,7 @@ GET http://localhost:5002/api/models
 
 ### 执行模型推理
 POST http://localhost:5002/api/inference/run
-Content-Type: application/json
+Content-Type: application/json  
 
 {
   "model_id": "nyuv2",

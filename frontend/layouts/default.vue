@@ -18,7 +18,7 @@
           </el-menu-item> -->
           <el-menu-item index="/inference" route="/inference">
             <el-icon><document /></el-icon>
-            <span>模型推理</span>
+            <span>模型评估</span>
           </el-menu-item>
           <el-menu-item index="/compression" route="/compression">
             <el-icon><folder /></el-icon>
@@ -30,7 +30,7 @@
           </el-menu-item>
           <el-menu-item index="/workflow" route="/workflow">
             <el-icon><setting /></el-icon>
-            <span>压缩联邦</span>
+            <span>智能学习推理</span>
           </el-menu-item>
           
         </el-menu>

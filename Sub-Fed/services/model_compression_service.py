@@ -277,6 +277,10 @@ class ModelCompressionService:
                 # 找出所有值为0的任务
                 tasks_with_zero = [task for task, value in task_dict.items() if value == 0]
                 
+                # 如果是pascalcontext数据集,排除depth任务
+                if dataname == 'pascalcontext':
+                    tasks_with_zero = [task for task in tasks_with_zero if task != 'depth']
+                
                 if tasks_with_zero:
                     # 随机选择一个值为0的任务,将其设置为1
                     random_task = random.choice(tasks_with_zero)
@@ -297,8 +301,13 @@ class ModelCompressionService:
             
             # 节点不存在,创建新节点并随机生成 task_dict
             # 只随机选择一个任务设置为1,其他都为0
-            tasks = ['depth', 'edge', 'normals', 'semseg']
-            task_dict = {task: 0 for task in tasks}
+            # 如果是pascalcontext数据集,则排除depth任务
+            if dataname == 'pascalcontext':
+                tasks = ['edge', 'normals', 'semseg']
+            else:
+                tasks = ['depth', 'edge', 'normals', 'semseg']
+            
+            task_dict = {task: 0 for task in ['depth', 'edge', 'normals', 'semseg']}
             selected_task = random.choice(tasks)
             task_dict[selected_task] = 1
             

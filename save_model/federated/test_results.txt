@@ -1,1 +1,1 @@
-{'0_edge_loss': '0.05477', '1_normals_mErr': '62.54844'}
+{'0_edge_loss': '0.05478', '1_normals_mErr': '63.07228', '2_semseg_mIoU': '0.66870', '3_depth_RMSE': '3.05267', '4_edge_loss': '0.05768', '5_normals_mErr': '79.68168', '6_semseg_mIoU': '0.18525'}

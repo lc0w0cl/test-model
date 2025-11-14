@@ -9,35 +9,35 @@
           <div class="icon">
             <Icon name="mdi:compress" size="32" />
           </div>
-          <span>独立压缩</span>
+          <span>模型推理</span>
         </NuxtLink>
         
         <NuxtLink to="/workflow" class="feature-button">
           <div class="icon">
             <Icon name="mdi:workflow" size="32" />
           </div>
-          <span>压缩联邦</span>
+          <span>性能评估</span>
         </NuxtLink>
         
         <NuxtLink to="/federation" class="feature-button">
           <div class="icon">
             <Icon name="mdi:server-network" size="32" />
           </div>
-          <span>联邦学习</span>
+          <span>模型压缩</span>
         </NuxtLink>
         
         <NuxtLink to="/inference" class="feature-button">
           <div class="icon">
             <Icon name="mdi:brain" size="32" />
           </div>
-          <span>模型推理</span>
+          <span>联邦学习</span>
         </NuxtLink>
         
         <NuxtLink to="/models" class="feature-button">
           <div class="icon">
             <Icon name="mdi:cube-outline" size="32" />
           </div>
-          <span>模型管理</span>
+          <span>智能学习推理</span>
         </NuxtLink>
       </div>
     </div>

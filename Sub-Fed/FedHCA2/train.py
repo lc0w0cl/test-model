@@ -159,7 +159,7 @@ def main(args, all_clients, hyperweight=None, local_rank=0):
                     save_ckpt_temp[idx] = copy.deepcopy(all_clients[idx]['model'].module.state_dict())
                 checkpoint_path = os.path.join(args.checkpoint_dir, 'checkpoint.pth')
                 torch.save(save_ckpt_temp, checkpoint_path)
-                print(f'模型压缩完成，模型路径：{checkpoint_path}')
+                print(f'模型处理完成，模型路径：{checkpoint_path}')
                 sys.stdout.flush()  # 强制刷新输出缓冲区
                 del save_ckpt_temp
             else:

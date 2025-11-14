@@ -104,6 +104,26 @@ def get_model_work():
                             }
                             
                             models.append(model_data)
+
+            # 默认情况下也返回 best_taskonomy_base.pth 模型
+            single_compress_model_path = '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth'
+            if os.path.exists(single_compress_model_path):
+                # 获取文件大小
+                size_bytes = os.path.getsize(single_compress_model_path)
+                size_mb = round(size_bytes / (1024 * 1024), 2)
+                
+                # 获取模型所在目录
+                model_dir = os.path.dirname(single_compress_model_path)
+                metrics = read_performance_metrics(model_dir)
+                
+                model_data = {
+                    'name': 'best_taskonomy_base.pth',
+                    'path': single_compress_model_path,
+                    'size_mb': size_mb,
+                    'metrics': metrics
+                }
+                
+                models.append(model_data)
         
         return jsonify({
             'status': 'success',

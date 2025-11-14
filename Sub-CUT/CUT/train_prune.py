@@ -109,7 +109,7 @@ if __name__ == "__main__":
     # torch.save(net.state_dict(), f"{dest}/final_{network_name}.pth")
 
     evaluator = SceneNetEval(device, config.TASKS, config.TASKS_NUM_CLASS, config.IMAGE_SHAPE, dataset, config.DATA_ROOT)
-    print(f"{dest}/best_{network_name}.pth")
+    print(f"模型压缩完成，模型路径：{dest}/best_{network_name}.pth")
     net.load_state_dict(torch.load(f"{dest}/best_{network_name}.pth"))
     net.eval()
     res = evaluator.get_final_metrics(net, test_loader)

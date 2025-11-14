@@ -621,6 +621,11 @@ const startNewCompression = () => {
 }
 
 onMounted(() => {
+  // 如果是 workflow 模式，自动选择默认模型
+  if (props.source === 'workflow') {
+    compressionForm.selectedModel = 'swin-t'
+  }
+
   // workflow 和 standalone 都支持在服务器忙碌时建立连接
   if (props.serverStatus.status !== 'idle' && !props.serverStatus.canStartNewTask) {
     compressionStatus.inProgress = true

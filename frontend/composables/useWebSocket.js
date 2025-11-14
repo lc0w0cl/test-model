@@ -254,14 +254,14 @@ export function useWebSocket(options = {}) {
 export const WebSocketConfigs = {
   // 主要的Socket.IO服务器
   main: {
-    url: 'http://192.168.50.24:5001',
+    url: 'http://192.168.50.231:5001',
     transports: ['websocket'],
     showMessages: true
   },
   
   // 联邦学习服务器
   federation: {
-    url: 'http://192.168.50.24:5002',
+    url: 'http://192.168.50.231:5002',
     transports: ['websocket'],
     showMessages: false // 联邦学习消息通过自定义处理
   }
@@ -269,6 +269,6 @@ export const WebSocketConfigs = {
 
 // API 服务器配置（与 WebSocket 配置保持一致）
 export const ApiServerConfigs = {
-  MAIN_SERVER: 'http://192.168.50.24:5001',
-  FEDERATION_SERVER: 'http://192.168.50.24:5002'
+  MAIN_SERVER: 'http://192.168.50.231:5001',
+  FEDERATION_SERVER: 'http://192.168.50.231:5002'
 }

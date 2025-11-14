@@ -135,6 +135,16 @@
                   </div>
                 </el-form-item>
                 
+                <el-form-item label="选择任务">
+                  <el-select
+                    v-model="selectedTask"
+                    placeholder="请选择评估任务"
+                    style="width: 100%"
+                  >
+                    <el-option label="semseg" value="semseg" />
+                  </el-select>
+                </el-form-item>
+                
                 <el-form-item label="选择数据集">
                   <el-select
                     v-model="selectedDataset"
@@ -162,7 +172,7 @@
                     type="primary"
                     @click="startEvaluation"
                     :loading="evaluating"
-                    :disabled="!selectedEvalModel || !selectedDataset || evaluating"
+                    :disabled="!selectedEvalModel || !selectedTask || !selectedDataset || evaluating"
                   >
                     {{ evaluating ? '评估中...' : '开始评估' }}
                   </el-button>
@@ -219,6 +229,7 @@ const selectedImage = ref(null) // Holds the filename of the selected image
 
 // 性能评估相关
 const selectedEvalModel = ref(null)
+const selectedTask = ref('semseg')
 const selectedDataset = ref(null)
 const evaluating = ref(false)
 const evaluationResult = ref(null)
@@ -349,8 +360,8 @@ const startInference = async () => {
 
 // 开始性能评估
 const startEvaluation = async () => {
-  if (!selectedEvalModel.value || !selectedDataset.value) {
-    ElMessage.warning('请选择模型和数据集')
+  if (!selectedEvalModel.value || !selectedTask.value || !selectedDataset.value) {
+    ElMessage.warning('请选择模型、任务和数据集')
     return
   }
 

@@ -48,7 +48,7 @@
                 </div>
               </el-option>
             </el-select>
-            <div v-if="selectedModelInfo && source === 'standalone'" class="selected-model-info">
+            <!-- <div v-if="selectedModelInfo && source === 'standalone'" class="selected-model-info">
               <el-descriptions :column="2" size="middle">
                 <el-descriptions-item label="模型名称">{{ selectedModelInfo.name }}</el-descriptions-item>
                 <el-descriptions-item label="大小">{{ selectedModelInfo.size_mb }} MB</el-descriptions-item>
@@ -63,7 +63,7 @@
                 </template>
                 <el-descriptions-item v-else label="性能指标">暂无数据</el-descriptions-item>
               </el-descriptions>
-            </div>
+            </div> -->
           </el-form-item>
           
           <!-- 压缩算法选择 -->

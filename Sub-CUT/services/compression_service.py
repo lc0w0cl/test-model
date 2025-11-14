@@ -126,7 +126,7 @@ class CompressionService:
                         websocket_service.send_system_message(log_content, level='info')
                     else:
                         websocket_service.send_system_message(f"警告: 未找到日志文件 {full_log_path}", level='warning')
-
+                
             except (subprocess.CalledProcessError, Exception) as e:
                 self._set_status('error', {'error': str(e)})
                 if websocket_service:

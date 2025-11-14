@@ -85,9 +85,13 @@ def get_model_work():
                         if file.endswith('.pth'):
                             full_path = os.path.join(root, file)
                             
-                            # 构建相对于 model_dir 的相对路径作为模型名称
-                            relative_path = os.path.relpath(full_path, model_dir)
-                            model_id = relative_path
+                            # 构建模型 ID
+                            if file == 'checkpoint.pth':
+                                # 如果文件名是 checkpoint.pth，使用相对于 model_dir 的完整相对路径作为模型 ID
+                                model_id = os.path.relpath(full_path, model_dir)
+                            else:
+                                # 否则，只使用文件名作为模型 ID
+                                model_id = file
                             
                             # 获取文件大小
                             size_bytes = os.path.getsize(full_path)

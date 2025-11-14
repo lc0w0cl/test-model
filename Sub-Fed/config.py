@@ -34,3 +34,9 @@ COMPRESSION_TEST_MODE = False
 
 # 是否开启联邦学习测试模式
 FEDERATION_TEST_MODE = False
+
+
+# ==================== 联邦学习配置 ====================
+
+# 联邦学习模型压缩轮次, 0表示使用默认值
+COMPRESSION_MAX_ROUNDS = 10

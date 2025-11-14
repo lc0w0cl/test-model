@@ -129,6 +129,10 @@ class ModelCompressionService:
             
             if remove_prune:
                 cmd.append('--remove_prune')
+
+            # 添加max_rounds参数
+            if config.COMPRESSION_MAX_ROUNDS > 0:
+                cmd.extend(['--max_rounds', str(config.COMPRESSION_MAX_ROUNDS)])
             
             # 设置工作目录
             cwd = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'FedHCA2')

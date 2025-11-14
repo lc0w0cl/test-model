@@ -33,6 +33,9 @@
                         />
                       </el-select>
                     </client-only>
+                    <div v-if="selectedModelDetails" class="tip-text" style="margin-top: 8px;">
+                      模型大小: {{ selectedModelDetails.size_mb.toFixed(2) }} MB
+                    </div>
                   </el-form-item>
 
                   <el-form-item label="输入文字">
@@ -127,6 +130,9 @@
                       />
                     </el-select>
                   </client-only>
+                  <div v-if="selectedEvalModelDetails" class="tip-text" style="margin-top: 8px;">
+                    模型大小: {{ selectedEvalModelDetails.size_mb.toFixed(2) }} MB
+                  </div>
                 </el-form-item>
                 
                 <el-form-item label="选择数据集">
@@ -243,6 +249,16 @@ const { connect: connectEvalWs, on: onEval, disconnect: disconnectEvalWs } = use
 const isStartButtonDisabled = computed(() => {
   return !selectedModel.value || (!textInput.value.trim() && !selectedImage.value) || processing.value
 })
+
+const selectedModelDetails = computed(() => {
+  if (!selectedModel.value) return null;
+  return allModels.value.find(m => m.path === selectedModel.value);
+});
+
+const selectedEvalModelDetails = computed(() => {
+  if (!selectedEvalModel.value) return null;
+  return allModels.value.find(m => m.path === selectedEvalModel.value);
+});
 
 // 加载模型列表
 const loadModels = async () => {

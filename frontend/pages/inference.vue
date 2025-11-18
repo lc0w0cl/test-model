@@ -43,7 +43,7 @@
                       v-model="textInput"
                       type="textarea"
                       :rows="5"
-                      placeholder="请输入任务类型（例如：语义、语义分割、边缘检测、深度等）。如果为空则默认进行深度推理。"
+                      placeholder="请输入任务类型（例如：语义分割、边缘检测、深度检测等）。如果为空则默认进行深度推理。"
                     />
                   </el-form-item>
 

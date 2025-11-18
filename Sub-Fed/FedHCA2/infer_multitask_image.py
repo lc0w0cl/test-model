@@ -89,6 +89,52 @@ def apply_val_transform(img_path, val_transform):
     sample = val_transform(sample)                   # 复用验证期 transforms: Normalize -> PadImage -> AddIgnoreRegions -> ToTensor
     return sample
 
+def filter_model_by_blocks(model, keywords_to_remove):
+    """
+    根据关键词列表删除多个缩进的代码块
+    
+    Args:
+        model: 要过滤的模型
+        keywords_to_remove: 需要删除的代码块关键词列表
+    """
+    # 确保 keywords_to_remove 是列表格式
+    if isinstance(keywords_to_remove, str):
+        keywords_to_remove = [keywords_to_remove]
+    
+    model_str = str(model)
+    lines = model_str.split('\n')
+    filtered_lines = []
+    skip_block = False
+    block_indent = -1
+    
+    for line in lines:
+        # 计算当前行的缩进级别
+        current_indent = len(line) - len(line.lstrip())
+        
+        # 检查是否找到需要删除的代码块的开始（检查任意关键词）
+        if not skip_block:
+            for keyword in keywords_to_remove:
+                if keyword.lower() in line.lower():
+                    skip_block = True
+                    block_indent = current_indent
+                    break
+            if skip_block:
+                continue
+        
+        # 如果当前在跳过的块中
+        if skip_block:
+            # 如果遇到一个缩进级别小于等于块开始行的非空行，说明块结束了
+            if current_indent <= block_indent and line.strip():
+                skip_block = False
+                # 这个非空行应该被包含（因为它不属于被删除的块）
+                filtered_lines.append(line)
+            # 继续跳过块内的所有行
+            continue
+        
+        # 正常行加入结果
+        filtered_lines.append(line)
+    
+    return '\n'.join(filtered_lines)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -134,6 +180,11 @@ def main():
         state_dict = ckpt
     model.load_state_dict(state_dict, strict=True)
     print("[Info] 模型权重已加载.")
+    # print('原始模型结构：')
+    # print(model)
+    print('模型激活结构：')
+    filtered_model_str = filter_model_by_blocks(model, ["normals", "edge", 'depth'])
+    print(filtered_model_str)
 
     # 直接对输入图像做 val_transform
     val_transform = nyud_cfg['val_transforms']

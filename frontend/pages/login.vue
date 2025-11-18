@@ -41,15 +41,7 @@
           </el-button>
         </el-form-item>
       </el-form>
-      
-      <div class="login-tip">
-        <el-alert
-          title="提示: 账号和密码均为 admin"
-          type="info"
-          :closable="false"
-          show-icon
-        />
-      </div>
+     
     </div>
   </div>
 </template>

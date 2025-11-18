@@ -773,7 +773,7 @@ class SwinTransformer(nn.Module):
         total_depth = sum(depths)
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, total_depth)]  # stochastic depth decay rule
 
-        self.stages = nn.ModuleList()
+        self.Mixture_of_Experts = nn.ModuleList()
         in_channels = embed_dims
         for i in range(num_layers):
             if i < num_layers - 1:
@@ -797,7 +797,7 @@ class SwinTransformer(nn.Module):
                                       downsample=downsample,
                                       act_layer=act_layer,
                                       norm_layer=norm_layer)
-            self.stages.append(stage)
+            self.Mixture_of_Experts.append(stage)
 
             dpr = dpr[depths[i]:]
             if downsample:
@@ -833,7 +833,7 @@ class SwinTransformer(nn.Module):
         x = self.drop_after_pos(x)
 
         outs = []
-        for i, stage in enumerate(self.stages):
+        for i, stage in enumerate(self.Mixture_of_Experts):
             x, hw_shape, out, out_hw_shape = stage(x, hw_shape)
             if i in self.out_indices:
                 norm_layer = getattr(self, f'norm{i}')

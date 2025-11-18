@@ -146,7 +146,9 @@
                     placeholder="请选择评估任务"
                     style="width: 100%"
                   >
-                    <el-option label="semseg" value="semseg" />
+                    <el-option label="语义分割" value="semseg" />
+                    <el-option label="深度估计" value="depth" />
+                    <el-option label="边缘检测" value="edge" />
                   </el-select>
                 </el-form-item>
                 
@@ -239,9 +241,8 @@ const selectedDataset = ref(null)
 const evaluating = ref(false)
 const evaluationResult = ref(null)
 const datasets = ref([
-  { id: 'test', name: '默认测试集', samples: 1000 },
-  { id: 'nyud', name: 'NYUDv2', samples: 654 },
-  { id: 'pascal', name: 'PASCAL-Context', samples: 5105 },
+  { id: 'CIFAR-10', name: 'CIFAR-10' },
+  { id: 'Sentiment140', name: 'Sentiment140' },
 ])
 const evaluationTerminal = ref(null)
 const currentEvalTaskId = ref(null)

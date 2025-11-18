@@ -7,15 +7,18 @@ from datetime import datetime
 
 from services.federated_learning_service import FederatedLearningService
 from services.model_compression_service import ModelCompressionService
-from routes.inference_routes import inference_bp
+from routes.inference_routes import create_inference_blueprint
 from routes.model_routes import model_bp
 from routes.compression_routes import create_compression_blueprint
 from routes.federated_learning_routes import create_federated_learning_blueprint
 from routes.performance_routes import create_performance_blueprint
 
 
+from services.inference_service import InferenceService
+
 federated_learning_service: FederatedLearningService = FederatedLearningService()
 model_compression_service: ModelCompressionService # Declare only
+inference_service: InferenceService = InferenceService()
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)
@@ -35,7 +38,7 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 model_compression_service = ModelCompressionService(socketio)
 
 # 注册路由蓝图
-app.register_blueprint(inference_bp)
+app.register_blueprint(create_inference_blueprint(inference_service))
 app.register_blueprint(model_bp)
 app.register_blueprint(create_compression_blueprint(model_compression_service))
 app.register_blueprint(create_federated_learning_blueprint(federated_learning_service))
@@ -58,6 +61,7 @@ async def websocket_callback(message):
 
 # 设置联邦学习服务的WebSocket回调
 federated_learning_service.set_websocket_callback(websocket_callback)
+inference_service.set_websocket_callback(websocket_callback)
 
 
 @app.route('/')

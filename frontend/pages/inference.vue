@@ -103,6 +103,11 @@
                   </div>
                 </div>
               </div>
+              
+              <!-- 推理日志终端 -->
+              <div class="terminal-panel">
+                <Terminal ref="inferenceTerminal" title="推理日志" />
+              </div>
             </el-col>
           </el-row>
         </div>
@@ -240,6 +245,7 @@ const datasets = ref([
 ])
 const evaluationTerminal = ref(null)
 const currentEvalTaskId = ref(null)
+const inferenceTerminal = ref(null)
 
 const handleTabChange = (paneName) => {
   if (paneName === 'evaluation') {
@@ -251,6 +257,13 @@ const handleTabChange = (paneName) => {
 
 // WebSocket for evaluation
 const { connect: connectEvalWs, on: onEval, disconnect: disconnectEvalWs } = useWebSocket({
+  ...WebSocketConfigs.federation,
+  autoConnect: false,
+  showMessages: false,
+});
+
+// WebSocket for inference logs
+const { connect: connectInferenceWs, on: onInference, disconnect: disconnectInferenceWs } = useWebSocket({
   ...WebSocketConfigs.federation,
   autoConnect: false,
   showMessages: false,
@@ -333,13 +346,27 @@ const startInference = async () => {
   processing.value = true
   result.value = null
 
+  // 清空终端并连接WebSocket
+  inferenceTerminal.value?.clear()
+  inferenceTerminal.value?.writeln('正在连接推理服务...')
+
   try {
+    // 连接WebSocket接收推理日志
+    await connectInferenceWs();
+    onInference('federation', (data) => {
+      console.log('Received inference data:', data)
+      if (data && data.content) {
+        inferenceTerminal.value?.writeln(data.content);
+      }
+    });
+
     const payload = {
       model_id: selectedModel.value,
       task_text: textInput.value.trim() || '深度', // 如果文本为空，提供默认值
       filename: selectedImage.value
     }
 
+    inferenceTerminal.value?.writeln('开始推理任务...')
     const imageBlob = await inferenceApi.runInference(payload)
     const imageUrl = URL.createObjectURL(imageBlob)
 
@@ -349,9 +376,11 @@ const startInference = async () => {
       modelId: selectedModel.value,
     }
 
+    inferenceTerminal.value?.writeln('推理任务完成')
     ElMessage.success('推理完成')
   } catch (error) {
     console.error('推理失败:', error)
+    inferenceTerminal.value?.writeln(`错误: ${error.message || '未知错误'}`)
     ElMessage.error(error.message || '推理失败，请检查控制台获取更多信息。')
   } finally {
     processing.value = false
@@ -461,12 +490,20 @@ onMounted(() => {
   font-size: 24px;
 }
 
-.input-panel, .result-panel {
+.input-panel, .result-panel, .terminal-panel {
   border: 1px solid #ebeef5;
   border-radius: 8px;
   padding: 20px;
-  height: 100%;
   background-color: #fff;
+}
+
+.result-panel {
+  height: auto;
+  margin-bottom: 20px;
+}
+
+.terminal-panel {
+  height: 400px;
 }
 
 .input-panel h2, .result-panel h2 {
@@ -503,7 +540,7 @@ onMounted(() => {
 }
 
 .result-container {
-  min-height: 400px;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   justify-content: center;

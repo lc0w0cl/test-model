@@ -124,6 +124,11 @@ def evaluate_performance():
         # Case 2: Compressed Model
         else:
             config_path = '/home/bd/data/LJK/save_model/config.yml'
+            config_foundation = '/home/bd/data/LJK/save_model/config_foundation.yml'
+
+            if model_path.endswith('foundation_model.pth'):
+                # Assume compressed model
+                config_path = config_foundation
             command = [
                 'python', 'test.py',
                 '--ckpt_path', model_path,

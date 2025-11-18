@@ -7,7 +7,6 @@
           <h2>节点 ({{ totalParticipants }})</h2>
           <div class="nodes-actions">
             <el-button type="primary" size="small" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
-            <el-button type="info" size="small" :disabled="!selectedNode" @click="openDataPreview">数据选择</el-button>
             <el-button type="danger" size="small" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
               {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
             </el-button>
@@ -47,7 +46,16 @@
                     <el-icon><Monitor /></el-icon>
                     <span>{{ getTaskLabel(task.task) }}</span>
                   </div>
-                  <el-tag size="small" type="success">{{ task.count }}</el-tag>
+                  <div class="task-actions">
+                    <el-tag size="small" type="success">{{ task.count }}</el-tag>
+                    <el-button
+                      type="info"
+                      size="small"
+                      @click.stop="openDataPreview(pIndex, tIndex)"
+                    >
+                      数据预览
+                    </el-button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -404,11 +412,9 @@ const removeNode = async () => {
 }
 
 // 打开数据预览对话框
-const openDataPreview = async () => {
-  if (!selectedParticipant.value) {
-    ElMessage.warning('请先选择一个参与节点')
-    return
-  }
+const openDataPreview = async (participantIndex, taskIndex) => {
+  const participant = participants.value[participantIndex]
+  const task = participant.tasks[taskIndex]
   
   dataPreviewVisible.value = true
   previewLoading.value = true
@@ -702,6 +708,12 @@ onUnmounted(() => {
   font-weight: 500;
   font-size: 14px;
   color: #303133;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* 响应式设计 */

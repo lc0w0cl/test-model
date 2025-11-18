@@ -145,10 +145,27 @@ def create_inference_blueprint(inference_service: InferenceService):
     def get_image(filename):
         """
         根据文件名从指定目录提供图片。
+        支持从 images、depth、edge、segmentation 目录获取图片。
         """
         try:
-            # 出于安全考虑，严格限制图片目录
-            image_dir = '/mnt/data/ZJX/data/NYUDv2/images/'
+            # 获取目录类型参数，默认为 images
+            dir_type = request.args.get('type', 'images')
+            
+            # 定义允许的目录类型和对应的路径
+            allowed_dirs = {
+                'images': '/mnt/data/ZJX/data/NYUDv2/images/',
+                # 'depth': '/mnt/data/ZJX/data/NYUDv2/depth/',
+                'edge': '/mnt/data/ZJX/data/NYUDv2/edge/',
+                'segmentation': '/mnt/data/ZJX/data/NYUDv2/segmentation/'
+            }
+            
+            # 验证目录类型是否合法
+            if dir_type not in allowed_dirs:
+                logger.warning(f"无效的目录类型: {dir_type}")
+                return jsonify({'status': 'error', 'message': f'无效的目录类型，允许的类型: {list(allowed_dirs.keys())}'}), 400
+            
+            # 获取对应的目录路径
+            image_dir = allowed_dirs[dir_type]
             
             # 安全地构建文件路径，防止目录遍历攻击
             safe_path = os.path.abspath(os.path.join(image_dir, filename))
@@ -160,7 +177,7 @@ def create_inference_blueprint(inference_service: InferenceService):
                 logger.error(f"请求的图片文件未找到: {safe_path}")
                 return jsonify({'status': 'error', 'message': '图片未找到'}), 404
                 
-            logger.info(f"正在发送图片: {safe_path}")
+            logger.info(f"正在发送图片 (类型: {dir_type}): {safe_path}")
             return send_file(safe_path)
 
         except Exception as e:

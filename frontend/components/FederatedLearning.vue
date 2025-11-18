@@ -53,42 +53,6 @@
           </el-card>
         </div>
         
-        <!-- 模拟节点部分 -->
-        <div class="simulated-nodes-section" v-if="nodes.length > 0">
-          <el-divider content-position="left">模拟节点</el-divider>
-          <div class="nodes-grid">
-            <el-card
-              class="node-card"
-              :class="{ 'selected-node': selectedNodeIndex === index }"
-              @click="selectNode(index)"
-              v-for="(node, index) in nodes"
-              :key="`sim-${index}`"
-            >
-              <template #header>
-                <div class="node-header">
-                  <h3>{{ node.id }}</h3>
-                  <el-tag :type="nodeStatusType(node.status)" size="small">{{ nodeStatusText(node.status) }}</el-tag>
-                </div>
-              </template>
-              
-              <div class="node-info">
-                <div class="info-item">
-                  <span class="label">数据集:</span>
-                  <span class="value">{{ node.dataset }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">任务:</span>
-                  <span class="value">{{ getTaskTypeLabel(node.taskType) }}</span>
-                </div>
-              </div>
-
-              <div class="node-actions">
-                <el-button size="small" @click.stop="editNode(index)">编辑</el-button>
-                <el-button size="small" type="danger" @click.stop="removeNodeAt(index)">删除</el-button>
-              </div>
-            </el-card>
-          </div>
-        </div>
       </el-card>
 
       <!-- 右侧训练日志 -->
@@ -101,7 +65,7 @@
     <!-- 节点编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="dialogType === 'add' ? '添加参与节点' : '编辑模拟节点'"
+      title="添加参与节点"
       width="50%"
     >
       <el-form :model="currentNode" label-width="120px">
@@ -158,13 +122,7 @@ const totalParticipants = ref(0)
 const selectedTaskKey = ref(null)
 const selectedParticipant = ref(null)
 
-// 模拟节点列表
-const nodes = ref([])
-const selectedNodeIndex = ref(null)
 const selectedNode = computed(() => {
-  if (selectedNodeIndex.value !== null) {
-    return nodes.value[selectedNodeIndex.value]
-  }
   if (selectedParticipant.value !== null) {
     return selectedParticipant.value
   }
@@ -173,19 +131,14 @@ const selectedNode = computed(() => {
 
 // 计算总节点数
 const totalNodesCount = computed(() => {
-  const participantNodes = participants.value.reduce((sum, p) => sum + p.total_count, 0)
-  return participantNodes + nodes.value.length
+  return participants.value.reduce((sum, p) => sum + p.total_count, 0)
 })
 
 // 节点对话框
 const dialogVisible = ref(false)
-const dialogType = ref('add')
 const currentNode = ref({
-  id: '',
   dataset: 'pascalcontext',
-  taskType: 'semseg',
-  status: 'idle',
-  trainingProgress: 0
+  taskType: 'semseg'
 })
 
 // 联邦学习运行状态
@@ -276,7 +229,6 @@ const selectTask = (participantIndex, taskIndex) => {
       dataname: participant.dataname,
       task: task.task
     }
-    selectedNodeIndex.value = null
   }
 }
 
@@ -306,33 +258,16 @@ const handleDatasetChange = (dataset) => {
 
 // 添加节点
 const addNode = () => {
-  dialogType.value = 'add'
   currentNode.value = {
-    id: `节点${nodes.value.length + 1}`,
     dataset: 'pascalcontext',
-    taskType: 'semseg',
-    status: 'idle',
-    trainingProgress: 0
+    taskType: 'semseg'
   }
   dialogVisible.value = true
-}
-
-// 编辑节点
-const editNode = (index) => {
-  dialogType.value = 'edit'
-  currentNode.value = { ...nodes.value[index] }
-  dialogVisible.value = true
-  selectedNodeIndex.value = index
 }
 
 // 保存节点
 const saveNode = async () => {
-  if (dialogType.value === 'add') {
-    await addParticipant()
-  } else {
-    nodes.value[selectedNodeIndex.value] = { ...currentNode.value }
-    dialogVisible.value = false
-  }
+  await addParticipant()
 }
 
 // 添加参与者
@@ -387,37 +322,16 @@ const removeParticipant = async () => {
   }
 }
 
-// 选择节点
-const selectNode = (index) => {
-  selectedNodeIndex.value = index === selectedNodeIndex.value ? null : index
-  if (selectedNodeIndex.value !== null) {
-    selectedTaskKey.value = null
-    selectedParticipant.value = null
-  }
-}
-
 // 删除选中节点
 const removeNode = async () => {
-  if (selectedNodeIndex.value !== null) {
-    removeNodeAt(selectedNodeIndex.value)
-  } else if (selectedParticipant.value !== null) {
+  if (selectedParticipant.value !== null) {
     await removeParticipant()
-  }
-}
-
-// 删除特定索引的节点
-const removeNodeAt = (index) => {
-  nodes.value.splice(index, 1)
-  if (selectedNodeIndex.value === index) {
-    selectedNodeIndex.value = null
-  } else if (selectedNodeIndex.value > index) {
-    selectedNodeIndex.value--
   }
 }
 
 // 开始联邦学习
 const startFederation = async () => {
-  const totalNodes = participants.value.reduce((sum, p) => sum + p.total_count, 0) + nodes.value.length
+  const totalNodes = participants.value.reduce((sum, p) => sum + p.total_count, 0)
   if (totalNodes < 2) {
     ElMessage.warning('至少需要2个节点才能开始联邦学习')
     return
@@ -516,37 +430,6 @@ const clearTrainingMessages = () => {
   }
 }
 
-
-// 获取任务类型标签
-const getTaskTypeLabel = (taskType) => {
-  const taskTypeMap = {
-    'depth': '深度估计',
-    'edge': '边缘检测',
-    'normals': '法向量估计',
-    'semseg': '语义分割'
-  }
-  return taskTypeMap[taskType] || taskType
-}
-
-// 节点状态样式
-const nodeStatusType = (status) => {
-  switch (status) {
-    case 'training': return 'warning'
-    case 'completed': return 'success'
-    case 'failed': return 'danger'
-    default: return 'info'
-  }
-}
-
-// 节点状态文本
-const nodeStatusText = (status) => {
-  switch (status) {
-    case 'training': return '训练中'
-    case 'completed': return '已完成'
-    case 'failed': return '失败'
-    default: return '空闲'
-  }
-}
 
 // 断开联邦学习WebSocket连接
 const disconnectFederationWebSocket = () => {
@@ -708,75 +591,6 @@ onUnmounted(() => {
   font-weight: 500;
   font-size: 14px;
   color: #303133;
-}
-
-.simulated-nodes-section {
-  margin-top: 30px;
-}
-
-.nodes-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.node-card {
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #e4e7ed;
-}
-
-.node-card:hover {
-  border-color: #409eff;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
-}
-
-.node-card.selected-node {
-  border-color: #409eff;
-  background-color: #f0f7ff;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.25);
-}
-
-.node-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.node-header h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.node-info {
-  margin-bottom: 12px;
-}
-
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 13px;
-}
-
-.info-item .label {
-  color: #909399;
-  font-weight: 500;
-}
-
-.info-item .value {
-  color: #303133;
-}
-
-.node-actions {
-  display: flex;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid #ebeef5;
 }
 
 /* 响应式设计 */

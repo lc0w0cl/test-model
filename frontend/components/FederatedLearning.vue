@@ -4,9 +4,10 @@
       <!-- 左侧节点信息 -->
       <el-card class="nodes-card">
         <div class="nodes-header">
-          <h2>参与节点 ({{ totalParticipants }})</h2>
+          <h2>节点 ({{ totalParticipants }})</h2>
           <div class="nodes-actions">
             <el-button type="primary" size="small" :disabled="federationStatus.is_running" @click="addNode">添加参与节点</el-button>
+            <el-button type="info" size="small" :disabled="!selectedNode" @click="openDataPreview">数据选择</el-button>
             <el-button type="danger" size="small" :disabled="!selectedNode || federationStatus.is_running" @click="removeNode">
               {{ selectedParticipant ? '删除选中参与者' : '删除选中节点' }}
             </el-button>
@@ -91,6 +92,73 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 数据预览对话框 -->
+    <el-dialog
+      v-model="dataPreviewVisible"
+      title="数据预览"
+      width="80%"
+      top="5vh"
+    >
+      <div v-if="previewLoading" class="preview-loading">
+        <el-skeleton :rows="5" animated />
+      </div>
+      
+      <div v-else class="data-preview-container">
+        <div v-for="(item, index) in previewImages" :key="index" class="preview-item">
+          <div class="preview-header">
+            <h3>{{ item.filename }}</h3>
+          </div>
+          <div class="preview-images">
+            <div class="preview-image-item">
+              <div class="image-label">原图</div>
+              <el-image
+                :src="item.imageUrl"
+                fit="contain"
+                :preview-src-list="[item.imageUrl]"
+                loading="lazy"
+              >
+                <template #error>
+                  <div class="image-error">加载失败</div>
+                </template>
+              </el-image>
+            </div>
+            <div class="preview-image-item">
+              <div class="image-label">边缘检测</div>
+              <el-image
+                :src="item.edgeUrl"
+                fit="contain"
+                :preview-src-list="[item.edgeUrl]"
+                loading="lazy"
+              >
+                <template #error>
+                  <div class="image-error">加载失败</div>
+                </template>
+              </el-image>
+            </div>
+            <div class="preview-image-item">
+              <div class="image-label">语义分割</div>
+              <el-image
+                :src="item.segmentationUrl"
+                fit="contain"
+                :preview-src-list="[item.segmentationUrl]"
+                loading="lazy"
+              >
+                <template #error>
+                  <div class="image-error">加载失败</div>
+                </template>
+              </el-image>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="dataPreviewVisible = false">关闭</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -99,7 +167,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from
 import { Refresh, Monitor } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useWebSocket, WebSocketConfigs } from '~/composables/useWebSocket'
-import { useFederatedLearningApi } from '~/composables/useModelsApi'
+import { useFederatedLearningApi, useInferenceApi } from '~/composables/useModelsApi'
 import { useRoute } from 'vue-router'
 import Terminal from './Terminal.vue'
 
@@ -113,6 +181,7 @@ const props = defineProps({
 })
 
 const federatedLearningApi = useFederatedLearningApi()
+const inferenceApi = useInferenceApi()
 const route = useRoute()
 
 // 参与者数据
@@ -140,6 +209,11 @@ const currentNode = ref({
   dataset: 'pascalcontext',
   taskType: 'semseg'
 })
+
+// 数据预览对话框
+const dataPreviewVisible = ref(false)
+const previewLoading = ref(false)
+const previewImages = ref([])
 
 // 联邦学习运行状态
 const federationStatus = ref({
@@ -326,6 +400,43 @@ const removeParticipant = async () => {
 const removeNode = async () => {
   if (selectedParticipant.value !== null) {
     await removeParticipant()
+  }
+}
+
+// 打开数据预览对话框
+const openDataPreview = async () => {
+  if (!selectedParticipant.value) {
+    ElMessage.warning('请先选择一个参与节点')
+    return
+  }
+  
+  dataPreviewVisible.value = true
+  previewLoading.value = true
+  previewImages.value = []
+  
+  try {
+    // 1. 获取随机图片列表
+    const filenames = await inferenceApi.getRandomImages()
+    if (!filenames || filenames.length === 0) {
+      throw new Error('获取随机图片失败')
+    }
+    
+    // 2. 为每张图片构建URL
+    const baseUrl = 'http://localhost:5002'
+    previewImages.value = filenames.map((filename) => {
+      return {
+        filename,
+        imageUrl: `${baseUrl}/api/inference/images/${filename}?type=images`,
+        edgeUrl: `${baseUrl}/api/inference/images/${filename}?type=edge`,
+        segmentationUrl: `${baseUrl}/api/inference/images/${filename}?type=segmentation`
+      }
+    })
+    
+  } catch (error) {
+    console.error('加载数据预览失败:', error)
+    ElMessage.error(`加载数据预览失败: ${error.message}`)
+  } finally {
+    previewLoading.value = false
   }
 }
 
@@ -611,5 +722,81 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* 数据预览样式 */
+.preview-loading {
+  padding: 40px;
+}
+
+.data-preview-container {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.preview-item {
+  margin-bottom: 30px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.preview-item:last-child {
+  border-bottom: none;
+}
+
+.preview-header {
+  margin-bottom: 15px;
+}
+
+.preview-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.preview-images {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.preview-image-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.image-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #606266;
+  text-align: center;
+}
+
+.preview-image-item :deep(.el-image) {
+  width: 100%;
+  height: 200px;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.image-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: #f5f7fa;
+  color: #909399;
+  font-size: 14px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1024px) {
+  .preview-images {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

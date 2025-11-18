@@ -132,7 +132,7 @@ class InferenceService:
             
             # success_message = "推理成功完成"
             # logger.info(success_message)
-            self.send_websocket_message_sync('success', success_message)
+            # self.send_websocket_message_sync('success', success_message)
 
             return {
                 "status": "success",

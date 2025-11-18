@@ -1,7 +1,7 @@
 <template>
   <div class="inference-page">
     <div class="page-header">
-      <h1>模型推理</h1>
+      <h1>模型评估</h1>
       <el-button @click="loadModels" :loading="modelsLoading" size="small">
         <el-icon><Refresh /></el-icon>
         刷新模型

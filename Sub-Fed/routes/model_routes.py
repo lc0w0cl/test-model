@@ -49,32 +49,41 @@ def get_model_work():
     models = []
     
     try:
-        # 如果来源是 single_compress，直接返回指定模型
+        # 如果来源是 single_compress，直接返回指定的三个模型
         if source == 'single_compress':
-            single_compress_model_path = '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth'
+            single_compress_model_paths = [
+                '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth',
+                '/mnt/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/nyuv_2_3task/best_nyuv2_3_fin.pth',
+                '/mnt/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/baseline_cityscapes/best_baseline_cityscapes.pth'
+            ]
             
-            if os.path.exists(single_compress_model_path):
-                # 获取文件大小
-                size_bytes = os.path.getsize(single_compress_model_path)
-                size_mb = round(size_bytes / (1024 * 1024), 2)
-                
-                # 获取模型所在目录
-                model_dir = os.path.dirname(single_compress_model_path)
-                metrics = read_performance_metrics(model_dir)
-                
-                model_data = {
-                    'name': 'best_taskonomy_base.pth',
-                    'path': single_compress_model_path,
-                    'size_mb': size_mb,
-                    'metrics': metrics
-                }
-                
-                models.append(model_data)
-            else:
-                return jsonify({
-                    'status': 'error',
-                    'message': f'single_compress 模型文件不存在: {single_compress_model_path}'
-                }), 404
+            missing_models = []
+            for model_path in single_compress_model_paths:
+                if os.path.exists(model_path):
+                    # 获取文件大小
+                    size_bytes = os.path.getsize(model_path)
+                    size_mb = round(size_bytes / (1024 * 1024), 2)
+                    
+                    # 获取模型所在目录
+                    model_dir = os.path.dirname(model_path)
+                    metrics = read_performance_metrics(model_dir)
+                    
+                    # 从路径中提取模型名称
+                    model_name = os.path.basename(model_path)
+                    
+                    model_data = {
+                        'name': model_name,
+                        'path': model_path,
+                        'size_mb': size_mb,
+                        'metrics': metrics
+                    }
+                    
+                    models.append(model_data)
+                else:
+                    missing_models.append(model_path)
+            
+            if missing_models:
+                print(f'警告: 以下 single_compress 模型文件不存在: {missing_models}')
         else:
             # 默认行为：扫描 save_model 目录
             model_dir = '/home/bd/data/LJK/save_model/'
@@ -109,25 +118,34 @@ def get_model_work():
                             
                             models.append(model_data)
 
-            # 默认情况下也返回 best_taskonomy_base.pth 模型
-            single_compress_model_path = '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth'
-            if os.path.exists(single_compress_model_path):
-                # 获取文件大小
-                size_bytes = os.path.getsize(single_compress_model_path)
-                size_mb = round(size_bytes / (1024 * 1024), 2)
-                
-                # 获取模型所在目录
-                model_dir = os.path.dirname(single_compress_model_path)
-                metrics = read_performance_metrics(model_dir)
-                
-                model_data = {
-                    'name': 'best_taskonomy_base.pth',
-                    'path': single_compress_model_path,
-                    'size_mb': size_mb,
-                    'metrics': metrics
-                }
-                
-                models.append(model_data)
+            # 默认情况下也返回三个 single_compress 模型
+            single_compress_model_paths = [
+                '/home/bd/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/taskonomy_base/best_taskonomy_base.pth',
+                '/mnt/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/nyuv_2_3task/best_nyuv2_3_fin.pth',
+                '/mnt/data/ZJX/MP/DiSparse-Multitask-Model-Compression/save_model/release_test/baseline_cityscapes/best_baseline_cityscapes.pth'
+            ]
+            
+            for model_path in single_compress_model_paths:
+                if os.path.exists(model_path):
+                    # 获取文件大小
+                    size_bytes = os.path.getsize(model_path)
+                    size_mb = round(size_bytes / (1024 * 1024), 2)
+                    
+                    # 获取模型所在目录
+                    model_dir = os.path.dirname(model_path)
+                    metrics = read_performance_metrics(model_dir)
+                    
+                    # 从路径中提取模型名称
+                    model_name = os.path.basename(model_path)
+                    
+                    model_data = {
+                        'name': model_name,
+                        'path': model_path,
+                        'size_mb': size_mb,
+                        'metrics': metrics
+                    }
+                    
+                    models.append(model_data)
         
         return jsonify({
             'status': 'success',

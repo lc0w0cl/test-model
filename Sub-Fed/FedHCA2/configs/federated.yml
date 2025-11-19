@@ -13,9 +13,9 @@ ST_Datasets:
   optimizer: adamw
   task_dict:
     depth: 0
-    edge: 0
-    normals: 1
-    semseg: 1
+    edge: 1
+    normals: 0
+    semseg: 0
   tr_batch: 32
   val_batch: 4
   warmup_epochs: 1
@@ -26,10 +26,10 @@ ST_Datasets:
   nworkers: 4
   optimizer: adamw
   task_dict:
-    depth: 1
+    depth: 0
     edge: 1
-    normals: 1
-    semseg: 1
+    normals: 0
+    semseg: 0
   tr_batch: 32
   val_batch: 4
   warmup_epochs: 1

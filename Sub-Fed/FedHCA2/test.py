@@ -98,7 +98,7 @@ def test(args, all_clients):
         # 如果指定了特定任务，只打印该任务的结果
         if args.task and args.task in task_metrics:
             task_name_cn, expected_metric = task_metrics[args.task]
-            print(f"\n任务（{task_name_cn}）的准确率结果:")
+            # print(f"\n任务（{task_name_cn}）的准确率结果:")
             
             found = False
             for key, value in test_results.items():

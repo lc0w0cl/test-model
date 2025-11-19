@@ -180,8 +180,8 @@ def main():
         state_dict = ckpt
     model.load_state_dict(state_dict, strict=True)
     print("[Info] 模型权重已加载.")
-    # print('原始模型结构：')
-    # print(model)
+    print('原始模型结构：')
+    print(model)
     print('模型激活结构：')
     filtered_model_str = filter_model_by_blocks(model, ["normals", "edge", 'depth'])
     print(filtered_model_str)

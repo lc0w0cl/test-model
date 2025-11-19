@@ -20,7 +20,7 @@ MT_Datasets:
     client_num: 1
     local_epochs: 2
     tr_batch: 64
-    val_batch: 4
+    val_batch: 64
     nworkers: 4
     optimizer: adamw
     lr: 0.0001

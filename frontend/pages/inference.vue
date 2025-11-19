@@ -405,11 +405,13 @@ const startEvaluation = async () => {
       if (data && data.log) {
         const logMessage = data.log;
         evaluationTerminal.value?.writeln(logMessage);
-
-        // Check for completion message
-        // if (logMessage.includes('评估任务成功完成') || logMessage.includes('评估任务失败')) {
-        //   stopEvaluation();
-        // }
+        
+        // 检测评估任务完成或失败的消息
+        if (logMessage.includes('评估任务成功完成') || logMessage.includes('评估任务失败')) {
+          evaluating.value = false;
+          disconnectEvalWs();
+          currentEvalTaskId.value = null;
+        }
       }
     });
 

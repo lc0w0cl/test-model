@@ -40,10 +40,13 @@ def start_compression():
         
         # 获取必需参数
         prune_method = data.get('prune_method', 'l1')  # 压缩算法: l1, l2, random
-        prune_ratio = data.get('prune_ratio', 0.5)     # 压缩率: 0-1之间
+        prune_ratio = data.get('compression_rate', 0.5)     # 压缩率: 0-1之间
         dataset = data.get('dataset', 'nyud')          # 数据集: nyud, pascal等
         gpu_id = data.get('gpu_id', DEFAULT_GPU_ID)    # GPU ID
         
+
+        prune_ratio = prune_ratio/100
+        print(prune_ratio)
         # 验证压缩率
         if not isinstance(prune_ratio, (int, float)) or prune_ratio <= 0 or prune_ratio >= 1:
             return jsonify({

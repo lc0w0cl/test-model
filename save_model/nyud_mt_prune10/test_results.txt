@@ -1,0 +1,1 @@
+{'0_semseg_mIoU': '1.09130', '0_normals_mErr': '49.99646', '0_edge_loss': '0.05416', '0_depth_RMSE': '2.18741'}

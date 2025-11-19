@@ -28,8 +28,8 @@ ST_Datasets:
   task_dict:
     depth: 0
     edge: 0
-    normals: 1
-    semseg: 0
+    normals: 0
+    semseg: 1
   tr_batch: 32
   val_batch: 4
   warmup_epochs: 1

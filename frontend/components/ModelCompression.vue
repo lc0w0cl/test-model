@@ -238,7 +238,7 @@ const compressionForm = reactive({
   algorithm: 'prune_pt',
   compressionRate: '30',
   compressionScale: 'medium', // 默认中规模
-  dataset: 'cityscapes',
+  dataset: 'pascalcontext',
   batchSize: 32,
   precision: 'fp16'
 })

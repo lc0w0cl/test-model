@@ -5,32 +5,4 @@ Hyperweight:
 Model:
   backbone_pretrained: false
   backbone_type: swin-t
-ST_Datasets:
-- dataname: pascalcontext
-  local_epochs: 2
-  lr: 0.0001
-  nworkers: 4
-  optimizer: adamw
-  task_dict:
-    depth: 0
-    edge: 1
-    normals: 0
-    semseg: 0
-  tr_batch: 32
-  val_batch: 4
-  warmup_epochs: 1
-  weight_decay: 0.0001
-- dataname: nyud
-  local_epochs: 2
-  lr: 0.0001
-  nworkers: 4
-  optimizer: adamw
-  task_dict:
-    depth: 0
-    edge: 1
-    normals: 0
-    semseg: 0
-  tr_batch: 32
-  val_batch: 4
-  warmup_epochs: 1
-  weight_decay: 0.0001
+ST_Datasets: []

@@ -246,12 +246,13 @@ export const useModelsApi = () => {
     return result.data
   }
 
-  const startEvaluation = async (model_path: string, dataset: string) => {
+  const startEvaluation = async (model_path: string, dataset: string, task?: string) => {
     const response = await $fetch<ApiResponse<any>>(EXTERNAL_ENDPOINTS.PERFORMANCE.EVALUATE, {
       method: 'POST',
       body: {
         model_path,
         dataset,
+        task: task || 'semseg',
       }
     })
     return response

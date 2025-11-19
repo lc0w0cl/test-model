@@ -92,11 +92,12 @@ def evaluate_performance():
 
         model_path = data.get('model_path')
         dataset = data.get('dataset') # dataset is not used for now
+        task = data.get('task', 'semseg')  # 获取任务类型，默认为semseg
 
         if not model_path:
             return jsonify({'status': 'error', 'message': '缺少必需参数: model_path'}), 400
 
-        logger.info(f"接收到性能评估请求: model_path={model_path}")
+        logger.info(f"接收到性能评估请求: model_path={model_path}, task={task}")
 
         command = []
         work_dir = '/home/bd/data/LJK/Sub-Fed/FedHCA2'
@@ -116,7 +117,8 @@ def evaluate_performance():
                     'python', 'test.py',
                     '--exp', exp_name,
                     '--results_dir', results_dir,
-                    '--evaluate', '--save'
+                    '--evaluate', '--save',
+                    '--task', task
                 ]
             except (IndexError, ValueError) as e:
                 return jsonify({'status': 'error', 'message': f'无法从路径中提取有效的exp名称: {model_path}. Error: {e}'}), 400
@@ -134,7 +136,8 @@ def evaluate_performance():
                 '--ckpt_path', model_path,
                 '--results_dir', results_dir,
                 '--config_path', config_path,
-                '--evaluate', '--save'
+                '--evaluate', '--save',
+                '--task', task
             ]
 
         if not command:

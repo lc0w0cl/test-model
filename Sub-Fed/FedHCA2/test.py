@@ -86,6 +86,50 @@ def test(args, all_clients):
     # log results
     if args.evaluate:
         print(test_results)
+        
+        # 任务类型与指标的映射
+        task_metrics = {
+            'semseg': ('语义分割', 'mIoU'),
+            'depth': ('深度估计', 'RMSE'),
+            'edge': ('边缘检测', 'loss'),
+            'normals': ('法向量估计', 'mErr')
+        }
+        
+        # 如果指定了特定任务，只打印该任务的结果
+        if args.task and args.task in task_metrics:
+            task_name_cn, expected_metric = task_metrics[args.task]
+            print(f"\n任务（{task_name_cn}）的准确率结果:")
+            
+            found = False
+            for key, value in test_results.items():
+                # 解析键名格式: '0_semseg_mIoU'
+                parts = key.split('_')
+                if len(parts) >= 3:
+                    task_type = parts[1]
+                    metric_name = parts[2]
+                    
+                    if task_type == args.task and metric_name == expected_metric:
+                        print(f"任务（{task_name_cn}）的准确率为：{value}")
+                        found = True
+                        break
+            
+            if not found:
+                print(f"未找到任务 {args.task} 的评估结果")
+        else:
+            # 没有指定任务或任务无效，打印所有任务的结果
+            print("\n任务准确率结果:")
+            for key, value in test_results.items():
+                # 解析键名格式: '0_semseg_mIoU'
+                parts = key.split('_')
+                if len(parts) >= 3:
+                    task_type = parts[1]
+                    metric_name = parts[2]
+                    
+                    if task_type in task_metrics:
+                        task_name_cn, expected_metric = task_metrics[task_type]
+                        if metric_name == expected_metric:
+                            print(f"任务（{task_name_cn}）的准确率为：{value}")
+        
         if args.exp:
             results_file = os.path.join(args.results_dir, args.exp, 'test_results.txt')
         else:
@@ -141,6 +185,7 @@ if __name__ == '__main__':
     parser.add_argument('--gpu_id', type=int, default=0, help='GPU id')
     parser.add_argument('--ckpt_path', type=str, default=None, help='Direct path to the checkpoint file (.pth)')
     parser.add_argument('--config_path', type=str, default=None, help='Path to the config.yml file')
+    parser.add_argument('--task', type=str, default=None, help='Specific task to evaluate (e.g., semseg, depth, edge)')
 
     args = parser.parse_args()
 

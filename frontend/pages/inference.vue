@@ -413,7 +413,7 @@ const startEvaluation = async () => {
       }
     });
 
-    const response = await modelsApi.startEvaluation(selectedEvalModel.value, selectedDataset.value)
+    const response = await modelsApi.startEvaluation(selectedEvalModel.value, selectedDataset.value, selectedTask.value)
     if (response.data && response.data.task_id) {
       currentEvalTaskId.value = response.data.task_id;
       ElMessage.success(`性能评估任务 ${currentEvalTaskId.value} 已启动`)

@@ -390,7 +390,7 @@ const setupWebSocketListener = () => {
           writeToTerminal(message)
           
           // 检查是否完成
-          if (message.includes('完成') || message.includes('completed')) {
+          if (message.includes('模型压缩任务已成功完成') || message.includes('completed')) {
             setTimeout(() => {
               completeCompression()
             }, 1000)
@@ -415,7 +415,7 @@ const setupWebSocketListener = () => {
         if (data.type === 'system' && compressionStatus.inProgress) {
           // 直接写入终端，不做任何处理
           writeToTerminal(data.message || JSON.stringify(data))
-          if (data.message && (data.message.includes('压缩完成') || data.message.includes('完成'))) {
+          if (data.message && (data.message.includes('模型压缩任务已成功完成'))) {
             setTimeout(() => {
               completeCompression()
             }, 1000)

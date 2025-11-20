@@ -118,7 +118,7 @@ class CompressionService:
                 # --- 任务完成 ---
                 self._set_status('completed', {'end_time': datetime.now().isoformat(), 'phase': 'completed'})
                 if websocket_service:
-                    websocket_service.send_system_message("模型压缩任务完成！", level='success')
+                    websocket_service.send_system_message("模型压缩任务已成功完成", level='success')
                     if os.path.exists(full_log_path):
                         with open(full_log_path, 'r', encoding='utf-8') as f:
                             log_content = f.read()

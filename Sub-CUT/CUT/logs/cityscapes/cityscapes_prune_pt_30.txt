@@ -1,0 +1,14 @@
+prune_pt: Epoch [0], Iter [10/100] Loss: 1.0271, average_loss: 1.0317
+prune_pt: Epoch [0], Iter [20/100] Loss: 0.9137, average_loss: 0.9988
+prune_pt: Epoch [0], Iter [30/100] Loss: 0.9257, average_loss: 0.9845
+prune_pt: Epoch [0], Iter [40/100] Loss: 0.9827, average_loss: 0.9797
+prune_pt: Epoch [1], Iter [50/100] Loss: 0.9140, average_loss: 0.9232
+prune_pt: TEST LOSS on 1th epoch: 0.9758229851722717
+prune_pt: Epoch [1], Iter [60/100] Loss: 0.9715, average_loss: 0.9297
+prune_pt: Epoch [1], Iter [70/100] Loss: 0.9223, average_loss: 0.9254
+prune_pt: Epoch [1], Iter [80/100] Loss: 0.9159, average_loss: 0.9224
+prune_pt: Epoch [1], Iter [90/100] Loss: 0.8755, average_loss: 0.9195
+prune_pt: Epoch [2], Iter [100/100] Loss: 1.0018, average_loss: 0.9476
+[7e-06]
+prune_pt: TEST LOSS on 2th epoch: 0.935533344745636
+{'seg': {'mIoU': 0.422816197102819, 'Pixel Acc': 0.7137156829833985, 'err': 0.6281897651851177}, 'depth': {'abs_err': 0.022545401247218252, 'rel_err': 0.35715236666798594, 'sigma_1.25': 64.00242790157445, 'sigma_1.25^2': 82.28586173458933, 'sigma_1.25^3': 91.34544338395574}}

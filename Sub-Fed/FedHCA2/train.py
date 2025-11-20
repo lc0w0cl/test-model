@@ -279,7 +279,7 @@ if __name__ == '__main__':
     parser.add_argument('--fp16', action='store_true', help='Whether to use fp16')
     parser.add_argument('--save_vram', action='store_true', help='Whether to save vram')  # move aggregation to cpu
 
-    parser.add_argument('--max_rounds', type=int, default=1)
+    parser.add_argument('--max_rounds', type=int, default=100)
     parser.add_argument('--eval_freq', type=int, default=4)
 
     parser.add_argument('--encoder_agg', default='conflict_averse', help="none,fedavg")

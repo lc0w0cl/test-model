@@ -79,6 +79,8 @@ class CompressionService:
                 self._set_status('running', {'phase': 'creating_pruning'})
                 if websocket_service:
                     websocket_service.send_system_message("正在创建剪枝配置...", level='info')
+
+                
                 
                 create_pruning_command = [sys.executable, '-u', 'create_pruning.py', '--ratio', str(compression_rate), '--method', compression_type]
                 work_dir_create = '/home/bd/data/LJK/Sub-CUT/CUT'

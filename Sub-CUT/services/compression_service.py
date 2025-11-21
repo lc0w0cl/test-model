@@ -60,6 +60,24 @@ class CompressionService:
             self._status = status
             self._current_task_info = task_info
     
+    def _get_dataset_from_model(self, model_filename):
+        """
+        根据模型文件名获取对应的数据集名称
+        
+        Args:
+            model_filename: 模型文件名
+            
+        Returns:
+            str: 数据集名称，如果无法识别则返回None
+        """
+        if 'nyuv2_3_fin' in model_filename:
+            return 'nyuv2_3'
+        elif 'baseline_cityscapes' in model_filename:
+            return 'cityscapes'
+        elif 'taskonomy_base' in model_filename:
+            return 'taskonomy'
+        return None
+    
     def compress_model(self, model_id, compression_rate, compression_type='prune_pt', websocket_service=None):
         with self._status_lock:
             if self._status == 'running':
@@ -75,14 +93,21 @@ class CompressionService:
                 if websocket_service:
                     websocket_service.send_system_message(f"开始模型压缩任务 (ID: {task_id})...", level='info')
 
+                # 获取模型文件名并确定数据集
+                model_filename = os.path.basename(model_id)
+                dataset = self._get_dataset_from_model(model_filename)
+                print('dataset:',dataset)
+
                 # --- 运行 create_pruning.py ---
                 self._set_status('running', {'phase': 'creating_pruning'})
                 if websocket_service:
                     websocket_service.send_system_message("正在创建剪枝配置...", level='info')
-
-                
                 
                 create_pruning_command = [sys.executable, '-u', 'create_pruning.py', '--ratio', str(compression_rate), '--method', compression_type]
+                
+                # 如果识别到数据集，添加到命令参数中
+                if dataset:
+                    create_pruning_command.extend(['--dataset', dataset])
                 work_dir_create = '/home/bd/data/LJK/Sub-CUT/CUT'
                 process1 = subprocess.Popen(create_pruning_command, cwd=work_dir_create, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', bufsize=1)
                 self.compression_tasks[task_id] = process1
@@ -102,6 +127,11 @@ class CompressionService:
 
                 abs_model_save_path = os.path.abspath(MODEL_SAVE_PATH)
                 train_prune_command = [sys.executable, '-u', 'train_prune.py', '--ratio', str(compression_rate), '--method', compression_type, '--dest', abs_model_save_path]
+                
+                # 如果识别到数据集，添加到train_prune.py命令参数中
+                if dataset:
+                    train_prune_command.extend(['--dataset', dataset])
+                
                 work_dir_train = '/home/bd/data/LJK/Sub-CUT/CUT'
                 process2 = subprocess.Popen(train_prune_command, cwd=work_dir_train, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', bufsize=1)
                 self.compression_tasks[task_id] = process2

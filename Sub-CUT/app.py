@@ -89,7 +89,7 @@ def get_compression_status():
 def compress_model():
     try:
         data = request.get_json()
-        model_id = data.get('model_name')
+        model_id = data.get('model_id')
         compression_type = data.get('algorithm', 'quantization')
         compression_rate = data.get('compression_rate', 90)
         

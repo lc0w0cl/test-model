@@ -1,1 +1,1 @@
-{'0_edge_loss': '0.05477', '1_edge_loss': '0.05408', '2_semseg_mIoU': '0.23854'}
+{'0_semseg_mIoU': '3.31213', '1_semseg_mIoU': '1.00722'}

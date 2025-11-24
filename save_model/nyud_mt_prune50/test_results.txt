@@ -1,1 +1,1 @@
-{'0_semseg_mIoU': '0.77510', '0_normals_mErr': '43.96423', '0_edge_loss': '0.05325', '0_depth_RMSE': '1.62529'}
+{'0_semseg_mIoU': '1.13999', '0_normals_mErr': '50.31953', '0_edge_loss': '0.05451', '0_depth_RMSE': '2.22020'}
